@@ -142,6 +142,9 @@ body.nochords .c,body.nochords .crow{display:none}
 .modal label.ck{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:14px}
 .modal .note{font-size:12.5px;color:var(--ink3);margin-top:6px}
 
+.keypick{margin:12px 0 2px}
+.keypick .kp-note{font-size:13px;color:var(--ink3);margin-bottom:8px}
+.keypick .kp-row{display:flex;flex-wrap:wrap;gap:6px}
 .verbar{display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;padding-bottom:2px;scrollbar-width:none}
 .verbar::-webkit-scrollbar{display:none}
 .afile+.afile{border-top:.5px solid var(--sep)}
@@ -262,6 +265,7 @@ body.nochords .c,body.nochords .crow{display:none}
     <h1 id="sTitle"></h1>
     <div class="by" id="sArtist"></div>
     <div class="chips" id="sChips"></div>
+    <div class="keypick hidden" id="keyPick"></div>
   </div>
   <div class="verbar hidden" id="verBar"></div>
   <div id="audioBox" class="hidden" style="margin:14px 0 6px"></div>
@@ -984,20 +988,46 @@ function drawAudio(){
   });
   box.appendChild(card);
 }
+const KEYS_KEY='archivio.keys.v1';
+const ukeys=lsGet(KEYS_KEY)||{};
+function drawKeyPick(m,ukey){
+  const box=$('#keyPick');box.textContent='';
+  const need=!parseKey(m.key)&&/\[[^\]]+\]/.test(curCho());
+  box.classList.toggle('hidden',!need);if(!need)return;
+  const id=current.id+'#'+curVer;
+  box.appendChild(el('div','kp-note',ukey?'Tonalità scelta da te (solo su questo dispositivo).':'In questo brano la tonalità non è indicata: scegli quella giusta per vedere accordi e gradi.'));
+  const row=el('div','kp-row');
+  const cur=parseKey(ukey),minor=!!(cur&&cur.minor);
+  const NAMES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+  NAMES.forEach((n,pc)=>{
+    const val=n+(minor?'m':'');
+    const lab=keyLabel({pc,minor,flat:/b$/.test(n)},0,prefs.notation);
+    const b=el('button','fchip'+(cur&&cur.pc===pc?' on':''),lab);
+    b.onclick=()=>{ukeys[id]=val;lsSet(KEYS_KEY,ukeys);drawSong();};
+    row.appendChild(b);
+  });
+  const mb=el('button','fchip'+(minor?' on':''),'minore');
+  mb.onclick=()=>{const c=parseKey(ukey)||{pc:0};const nm=NAMES[c.pc]+(minor?'':'m');ukeys[id]=nm;lsSet(KEYS_KEY,ukeys);drawSong();};
+  row.appendChild(mb);
+  if(ukey){const rb=el('button','fchip','Rimuovi');rb.onclick=()=>{delete ukeys[id];lsSet(KEYS_KEY,ukeys);drawSong();};row.appendChild(rb);}
+  box.appendChild(row);
+}
 function drawSong(){
   const model=parseCho(curCho());const m=model.meta;
   drawVerBar();
   $('#sTitle').textContent=(current.driveFolder?current.title:(m.title||current.title))||'Senza titolo';
   $('#sArtist').textContent=m.artist||'';
-  const key=parseKey(m.key);
+  const ukey=ukeys[current.id+'#'+curVer]||'';
+  const key=parseKey(m.key)||parseKey(ukey);
   const chips=$('#sChips');chips.textContent='';
   const chip=(l,v)=>{const c=el('span','chip');c.appendChild(document.createTextNode(l+' '));c.appendChild(el('b','',v));chips.appendChild(c);};
-  if(key)chip('Tonalità',keyLabel(key,transpose,prefs.notation)+(transpose?` (orig. ${keyLabel(key,0,prefs.notation)})`:''));
+  if(key)chip('Tonalità',keyLabel(key,transpose,prefs.notation)+(transpose?` (orig. ${keyLabel(key,0,prefs.notation)})`:'')+(!parseKey(m.key)?' · scelta da te':''));
+  drawKeyPick(m,ukey);
   if(m.tempo)chip('BPM',m.tempo);
   if(m.time)chip('Tempo',m.time);
   if(m.capo)chip('Capo',m.capo);
   $('#keyLab').textContent=key?keyLabel(key,transpose,prefs.notation):(transpose?(transpose>0?'+':'')+transpose:'–');
-  if(prefs.mode==='degrees'&&!key)toast('Tonalità non indicata: impossibile calcolare i gradi');
+  if(prefs.mode==='degrees'&&!key&&!drawSong._warned)toast('Tonalità non indicata: scegline una qui sotto per vedere i gradi');
   renderSheet(model,{mode:prefs.mode,t:transpose,key,notation:prefs.notation,deg:prefs.deg},$('#sheet'));
   applyPrefs();
 }
@@ -1020,6 +1050,27 @@ function renderLog(){
     L.appendChild(r);
   }
 }
+/* se il documento non ha {key}, la cerca in indizi espliciti: "Key D", "Tonalità: La", nome file "(SOL)" */
+function addKeyHint(cho,name){
+  if(/\{key:\s*\S/i.test(cho))return cho;
+  const TOK='(?:Do|Re|Mi|Fa|Sol|La|Si|[A-G])(?:#|b|♯|♭)?(?:m|min)?';
+  const lines=cho.split('\n');let found='';
+  const re1=new RegExp('(?:\\bkey\\b|tonalit[àa]|\\btono\\b)\\s*[:\\-]?\\s*('+TOK+')(?![A-Za-zÀ-ÿ])','i');
+  for(let i=0;i<Math.min(lines.length,40)&&!found;i++){
+    const l=lines[i];if(l.length>80)continue;
+    const m=l.match(re1);if(m)found=m[1];
+  }
+  if(!found){
+    const base=(name||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/\.[a-z0-9]{2,4}$/i,'');
+    const m=base.match(new RegExp('\\(\\s*('+TOK+')\\s*\\)\\s*$','i'));
+    if(m)found=m[1];
+  }
+  if(!found||!parseKey(found))return cho;
+  const pk=parseKey(found);
+  let at=0;while(at<lines.length&&/^\{(title|artist|subtitle)\s*:/i.test(lines[at]))at++;
+  lines.splice(at,0,'{key: '+found.charAt(0).toUpperCase()+found.slice(1).toLowerCase()+'}');
+  return lines.join('\n');
+}
 async function fileToCho(file){
   const name=file.name;const ext=(name.split('.').pop()||'').toLowerCase();
   const base=name.replace(/\.[^.]+$/,'');
@@ -1030,14 +1081,21 @@ async function fileToCho(file){
     cho=/\[[^\]]+\]/.test(t)||/^\{/m.test(t)?t:linesToChordPro(linesFromText(t),base);
   } else {
     const buf=await file.arrayBuffer();let lines;
-    if(ext==='docx')lines=await linesFromDocx(buf);
-    else if(ext==='odt')lines=await linesFromOdt(buf);
-    else if(ext==='pdf')lines=await linesFromPdf(buf);
+    let e=ext;
+    if(!['docx','odt','pdf','txt'].includes(e)){
+      const sig=String.fromCharCode(...new Uint8Array(buf.slice(0,5)));
+      if(sig.startsWith('%PDF'))e='pdf';else if(sig.startsWith('PK'))e='zip';
+    }
+    if(e==='zip'){try{lines=await linesFromDocx(buf);}catch(_){lines=await linesFromOdt(buf);}}
+    else if(e==='docx')lines=await linesFromDocx(buf);
+    else if(e==='odt')lines=await linesFromOdt(buf);
+    else if(e==='pdf')lines=await linesFromPdf(buf);
     else{let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(buf);lines=linesFromText(t);}
     if(!lines.some(l=>l.text.trim()))throw new Error('Nessun testo trovato (PDF scansionato?)');
     cho=linesToChordPro(lines,base);
   }
-  return cho;
+  if(/%PDF-\d/.test(cho.slice(0,400)))throw new Error('PDF non leggibile');
+  return addKeyHint(cho,name);
 }
 async function importFile(file){
   const cho=await fileToCho(file);
@@ -1248,13 +1306,17 @@ function scoreDoc(f){
   if(f.mimeType===G_DOC||e==='docx'||e==='odt')sc+=2;else if(e==='pdf')sc+=1;else if(CHO_EXT.includes(e))sc+=5;
   return sc;
 }
-const sigOf=g=>g.docs.map(d=>d.id+'@'+d.modifiedTime).sort().join('|')+'#'+g.audio.map(a=>a.id).sort().join('|');
+const sigOf=g=>'v2|'+g.docs.map(d=>d.id+'@'+d.modifiedTime).sort().join('|')+'#'+g.audio.map(a=>a.id).sort().join('|');
 async function downloadDrive(f){
   let url,name=f.name;
   if(f.mimeType===G_DOC){
     url='https://www.googleapis.com/drive/v3/files/'+f.id+'/export?mimeType='+encodeURIComponent(DOCX_MIME);
     name=name.replace(/\.[^.]+$/,'')+'.docx';
-  }else url='https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media&supportsAllDrives=true';
+  }else{
+    url='https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media&supportsAllDrives=true';
+    const e0=extOf(name),me=MIME_EXT[f.mimeType];
+    if(me&&!['docx','pdf','odt','txt','cho','chopro','chordpro','crd'].includes(e0))name+='.'+me;
+  }
   const blob=await (await gfetch(url)).blob();
   return new File([blob],name,{type:blob.type});
 }
