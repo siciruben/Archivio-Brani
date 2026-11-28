@@ -1193,6 +1193,7 @@ function isDocFile(f){
 /* visita la cartella (seguendo anche i collegamenti a cartelle) a livelli, interrogando più cartelle per volta */
 async function scanTree(rootId,sub,onProg){
   const nodes=new Map(),seen=new Set([rootId]);
+  const st={folders:0,shortcuts:0,docs:0,audio:0,other:0};nodes.stats=st;
   let rootName='Cartella';
   try{rootName=(await (await gfetch('https://www.googleapis.com/drive/v3/files/'+rootId+'?fields=name&supportsAllDrives=true')).json()).name||rootName;}catch(e){throw e;}
   nodes.set(rootId,{id:rootId,name:rootName,parent:null,docs:[],audio:[]});
@@ -1211,12 +1212,13 @@ async function scanTree(rootId,sub,onProg){
           const pn=nodes.get(par);
           let target=null;
           if(f.mimeType===G_FOLDER)target=f.id;
-          else if(f.mimeType==='application/vnd.google-apps.shortcut'&&f.shortcutDetails&&f.shortcutDetails.targetMimeType===G_FOLDER)target=f.shortcutDetails.targetId;
+          else if(f.mimeType==='application/vnd.google-apps.shortcut'&&f.shortcutDetails&&f.shortcutDetails.targetId&&(!f.shortcutDetails.targetMimeType||f.shortcutDetails.targetMimeType===G_FOLDER)){target=f.shortcutDetails.targetId;st.shortcuts++;}
+          if(f.mimeType===G_FOLDER)st.folders++;
           if(target){
             if(sub&&!seen.has(target)){seen.add(target);nodes.set(target,{id:target,name:f.name,parent:par,docs:[],audio:[]});next.push(target);}
             continue;
           }
-          if(isAudio(f))pn.audio.push(f);else if(isDocFile(f))pn.docs.push(f);
+          if(isAudio(f)){pn.audio.push(f);st.audio++;}else if(isDocFile(f)){pn.docs.push(f);st.docs++;}else st.other++;
         }
         page=j.nextPageToken||'';
       }while(page);
@@ -1267,7 +1269,12 @@ async function importDrive(){
     gStatus('Lettura della cartella…');
     const nodes=await scanTree(id,gcfg.sub,n=>gStatus('Lettura delle cartelle… ('+n+')'));
     const groups=buildSongs(nodes,id);
-    if(!groups.length){gStatus('Nessun documento supportato in questa cartella.',true);return;}
+    if(!groups.length){
+      const st=nodes.stats||{};
+      gStatus('Nessun documento trovato. Visitate '+nodes.size+' cartelle ('+(st.shortcuts||0)+' collegamenti, '+(st.audio||0)+' audio, '+(st.other||0)+' altri file). '
+        +((st.shortcuts&&nodes.size<=1)||nodes.size<=3?'Probabile causa: l\'account Google con cui hai fatto l\'accesso non ha accesso alle cartelle di destinazione dei collegamenti. Accedi con un account che le vede, oppure condividile con questo account.':'Controlla che i file siano .docx, PDF o Google Docs.'),true);
+      return;
+    }
     $('#driveModal').classList.remove('open');
     let n=0,skip=0,fail=0;
     for(let i=0;i<groups.length;i++){
