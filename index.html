@@ -328,6 +328,34 @@ main.doc{max-width:1060px}
 .sd-act .btn{justify-content:center;font-size:13px;padding:8px 6px}
 .sd-ghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-130%);background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:6px 12px;font:600 16px var(--sf);box-shadow:0 8px 22px rgba(0,0,0,.3)}
 @media (max-width:700px){#docSide{width:70px;padding:8px 6px}#docSide .sd-t,#docSide .sd-info{display:none}.sd-grid{grid-template-columns:1fr}.sd-arrows{flex-direction:column;margin-top:0}}
+
+/* ===== v4: testo stabile, niente spazi in più ===== */
+.dc.empty::before{content:none}
+.dc.cur::before{content:'+';opacity:1;color:var(--accent);font-weight:700}
+.dc:not(.empty){padding:0 .1em;margin-right:0}
+.dc.sel{padding:0 .1em;background:var(--accent);color:var(--accent-ink);border-radius:6px;box-shadow:0 0 0 .2em var(--accent)}
+.dunit{position:relative}
+.dunit.hasfree{padding-top:1.16em}
+.dc.free{position:absolute;top:0;left:0}
+
+/* ===== v5: come nell'immagine di riferimento ===== */
+.sec,.blk .sec{font:600 .62em var(--sf);letter-spacing:.08em;text-transform:uppercase;background:none!important;padding:0;margin:0 0 .75em;color:var(--tint,var(--ink3))}
+.sec::before{display:none!important}
+.blk.k-verse{--tint:var(--ink3)}
+.blk.k-chorus .ln{font-weight:600}
+.songhead{position:relative}
+.songhead #moreBtn{position:absolute;right:-6px;top:6px;color:var(--ink3)}
+#vSong>.tools{gap:10px;padding:9px 12px}
+#vSong>.tools>div[style*="flex:1"]{display:none}
+#vSong>.tools .seg{background:var(--fill)}
+#vSong>.tools .seg button{padding:7px 16px;font-size:15px;min-height:34px}
+#vSong>.tools #modeSeg [data-m="degrees"]{display:none}
+#vSong>.tools .tp{background:none;height:auto}
+#vSong>.tools .tp button{width:36px;height:40px;font-size:26px;color:var(--accent)}
+#vSong>.tools .tp .lab{color:var(--ink);font-size:17px;min-width:30px}
+.playbtn{width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none;box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
+.playbtn svg{display:block}
+.songhead h1{padding-right:34px}
 </style>
 </head>
 <body>
@@ -411,6 +439,7 @@ main.doc{max-width:1060px}
       <span class="lab" id="keyLab">–</span>
       <button id="tUp" aria-label="Alza di un semitono">+</button>
     </div>
+    <button class="playbtn" id="playBtn" aria-label="Scorrimento automatico"></button>
     <div style="flex:1"></div>
     <button class="icon-btn" id="moreBtn" aria-label="Altre opzioni" aria-expanded="false">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
@@ -421,6 +450,7 @@ main.doc{max-width:1060px}
     <div class="seg" id="degSeg"><button data-d="num" class="on">1 4 5</button><button data-d="roman">I IV V</button></div>
     <div class="seg"><button id="fDown" aria-label="Testo più piccolo">A−</button><button id="fUp" aria-label="Testo più grande">A+</button></div>
     <span class="speed"><button class="btn" id="scrollBtn" aria-pressed="false">Scorri</button><input type="range" id="scrollSpeed" min="1" max="10" value="3" aria-label="Velocità"></span>
+    <button class="btn" id="gradiBtn">Gradi (1 4 5)</button>
     <button class="btn edonly" id="editBtn">Modifica</button>
     <button class="btn" id="copyBtn">Copia ChordPro</button>
     <button class="btn danger edonly" id="delBtn">Elimina</button>
@@ -936,6 +966,7 @@ function parseCho(text){
 const $=s=>document.querySelector(s);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
 
+function secLabel(t){return String(t||'').replace(/^\s*(verso|verse)\b/i,'Strofa').replace(/^\s*(coro|chorus|refrain)\b/i,'Ritornello').replace(/^\s*bridge\b/i,'Ponte').replace(/^\s*pre[- ]?(coro|chorus)\b/i,'Pre-ritornello');}
 function secKind(t){
   const l=String(t||'').toLowerCase();
   if(/pre[-\s]?(coro|chorus)|prechorus/.test(l))return 'k-pre';
@@ -949,7 +980,7 @@ function renderSheet(model,ctx,target){
   const lyricsOnly=ctx.mode==='lyrics';
   for(const b of model.body){
     if(b.type==='blank'){host.appendChild(el('div','gap'));continue;}
-    if(b.type==='section'){const blk=el('div','blk '+secKind(b.text));blk.appendChild(el('div','sec',b.text));target.appendChild(blk);host=blk;continue;}
+    if(b.type==='section'){const blk=el('div','blk '+secKind(b.text));blk.appendChild(el('div','sec',secLabel(b.text)));target.appendChild(blk);host=blk;continue;}
     if(b.type==='plain'){host.appendChild(el('div','ln plain',b.text));continue;}
     if(b.type==='crow'){
       if(lyricsOnly)continue;
@@ -2657,11 +2688,14 @@ function renderDoc(){
       }
       const ln=el('div','dline'),us=el('div','dunits');
       us.dataset.line=i;const sl=D.sel&&D.sel.i===i?D.sel:null;
-      lineUnits(it.s,sl&&!sl.has?sl.pos:null).forEach(u=>{
+      const UL=lineUnits(it.s,sl&&!sl.has?sl.pos:null),tl0=pInline(it.s).text.length;
+      UL.forEach((u,k)=>{
         const b=el('div','dunit');
         const dc=el('span','dc'+(u.c?'':' empty'),u.c);dc.dataset.pos=u.pos;
         const dt=el('span','dt',u.txt||' ');dt.dataset.pos=u.pos;
         if(sl&&sl.pos===u.pos)dc.classList.add(u.c?'sel':'cur');
+        if(u.c&&!u.c.includes(' ')){let np=tl0;for(let m=k+1;m<UL.length;m++)if(UL[m].c){np=UL[m].pos;break;}
+          if(np-u.pos>=u.c.length*1.6+1){dc.classList.add('free');b.classList.add('hasfree');}}
         dc.onpointerdown=e=>chordDragStart(e,dc,u,i);
         dt.onclick=e=>{const o=caretAt(e.clientX,e.clientY);const tl=pInline(it.s).text.length;selectAt(i,Math.min(u.pos+(o==null?0:o),tl));};
         if(!u.c)dc.onclick=()=>selectAt(i,u.pos);
@@ -2726,6 +2760,17 @@ $('#docSave').onclick=docSave;
 
 updateAdminBar();
 applyPrefs();applyRole();show('search');initStore();loadArchive();
+(function(){
+  const play=document.getElementById('playBtn'),sb=document.getElementById('scrollBtn'),gb=document.getElementById('gradiBtn'),mb=document.getElementById('moreBtn'),sh=document.querySelector('.songhead');
+  if(sh&&mb)sh.appendChild(mb);
+  const I1='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+  const I2='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
+  const upd=()=>{if(play)play.innerHTML=(typeof scrolling!=='undefined'&&scrolling)?I2:I1;};
+  upd();
+  if(play&&sb){play.onclick=()=>{sb.click();setTimeout(upd,0);};new MutationObserver(upd).observe(sb,{attributes:true});}
+  if(gb)gb.onclick=()=>{const d=document.querySelector('#modeSeg [data-m="degrees"]');if(d)d.click();};
+})();
+
 </script>
 </body>
 </html>
