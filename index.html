@@ -275,6 +275,31 @@ body.dark .sheet{box-shadow:none}
   .tp button{width:28px}
   .tp .lab{min-width:38px}
 }
+
+/* ===== NUOVO DESIGN (pulito, stile Apple) ===== */
+.songhead h1{font-size:36px;letter-spacing:-.03em;margin:10px 0 4px}
+.songhead .by{font-size:18px;color:var(--ink2);margin-bottom:8px}
+.chips{gap:0;align-items:center}
+.chip{background:none;box-shadow:none;padding:0;border-radius:0;font-size:15px;color:var(--ink3)}
+.chip+.chip::before{content:'·';margin:0 .55em}
+.chip b{color:var(--chord);font-weight:600}
+.sheet{border-radius:22px;padding:26px 24px 30px;margin:18px 0 130px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.c{font:600 .8em var(--sf);color:var(--chord);letter-spacing:-.005em}
+.crow{font:600 .84em var(--sf)}
+.crow span:not(.s){border-radius:.6em;padding:.22em .65em}
+.ln{font-weight:400;line-height:1.4;margin:0 0 .35em}
+.blk{margin:0 0 1.7em}
+.sec,.blk .sec{background:none!important;padding:0;margin:0 0 .7em;font:600 .56em var(--sf);letter-spacing:.07em;color:var(--ink3)}
+.blk.k-chorus{border-left:0;border-radius:16px;background:var(--fill2);padding:1em 1.1em .7em}
+.blk.k-chorus .ln{font-weight:600}
+.blk.k-chorus .sec{color:var(--accent)}
+#vSong>.tools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:min(560px,calc(100% - 28px));box-sizing:border-box;z-index:20;flex-wrap:nowrap;gap:4px;justify-content:space-between;padding:8px 10px;border-radius:22px;border:.5px solid var(--sep);background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:0 8px 28px rgba(0,0,0,.14)}
+#vSong>.tools .seg button{padding:5px 10px;font-size:13px}
+#vSong>.tools .tp .lab{min-width:36px;font-family:var(--sf);font-weight:600}
+#vSong>.more{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 86px);width:min(560px,calc(100% - 28px));box-sizing:border-box;z-index:19;padding:12px;border-radius:18px;border:.5px solid var(--sep);background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.dc{font:600 .8em var(--sf)}
+.dc:not(.empty){background:color-mix(in srgb,var(--chord) 12%,transparent);border-radius:7px;margin-right:3px;padding:.05em .5em}
+.drow .ch{font:600 15px var(--sf)}
 </style>
 </head>
 <body>
