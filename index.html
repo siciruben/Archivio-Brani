@@ -2094,6 +2094,8 @@ async function publishArchive(){
       (remote.songs||[]).forEach(x=>{if(x&&x.id)merged.set(x.id,x);});
       delList.forEach(id=>merged.delete(id));
       Object.keys(dirtyMap).forEach(id=>{const l=songs.get(id);if(l){const c=clean(l);delete c._new;delete c._lyr;merged.set(id,c);}});
+      const nRemote=(remote.songs||[]).length;
+      if(songs.size-merged.size>2){throw new Error('Pubblicazione annullata per sicurezza: l\'app ha '+songs.size+' brani ma ne stava per pubblicare '+merged.size+' (letti dal repository: '+nRemote+'). Non è stato modificato nulla.');}
       const out={...remote,v:2,exported:new Date().toISOString(),client:gcfg.client||remote.client||'',apiKey:gcfg.apiKey||remote.apiKey||'',songs:[...merged.values()]};
       const pr=await ghReq(base,{method:'PUT',body:JSON.stringify({message:'Aggiornamento archivio dall\'editor',content:b64utf8(JSON.stringify(out)),sha,branch:ghcfg.branch})});
       if(pr.status===409||pr.status===422)continue;
