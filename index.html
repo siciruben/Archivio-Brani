@@ -2085,11 +2085,12 @@ async function publishArchive(){
       if(mr.status===401||mr.status===403)throw new Error('Token GitHub non valido o senza permessi');
       let sha,remote={songs:[]};
       if(mr.ok){
-        sha=(await mr.json()).sha;
+        const mj=await mr.json();sha=mj.sha;
+        if(!sha)throw new Error('GitHub non ha dato lo sha del file. Tipo risposta: '+(Array.isArray(mj)?'cartella':typeof mj)+'; campi: '+Object.keys(mj||{}).join(',').slice(0,200));
         const rr=await ghReq(base+ref,{headers:{Accept:'application/vnd.github.raw+json'}});
         if(!rr.ok)throw new Error('Lettura dell\'archivio non riuscita ('+rr.status+')');
         remote=await rr.json();
-      }else if(mr.status!==404)throw new Error('GitHub: errore '+mr.status);
+      }else{let m='';try{m=(await mr.json()).message||''}catch(e){}throw new Error('Lettura del file non riuscita: GitHub risponde '+mr.status+' '+m+' (repository '+ghcfg.repo+', ramo '+ghcfg.branch+', file '+ghcfg.path+'). Non è stato modificato nulla.');}
       const merged=new Map();
       (remote.songs||[]).forEach(x=>{if(x&&x.id)merged.set(x.id,x);});
       delList.forEach(id=>merged.delete(id));
@@ -2106,7 +2107,7 @@ async function publishArchive(){
       done=true;toast('Pubblicato: tra uno o due minuti lo vedono tutti');
     }
     if(!done)throw new Error('GitHub ha rifiutato il salvataggio ('+lastMsg+')');
-  }catch(e){toast((e&&e.message)||'Pubblicazione non riuscita');}
+  }catch(e){const em=(e&&e.message)||'Pubblicazione non riuscita';toast(em);alert(em);}
   finally{btn.disabled=false;btn.textContent='Pubblica';updateAdminBar();}
 }
 $('#pubBtn').onclick=publishArchive;
