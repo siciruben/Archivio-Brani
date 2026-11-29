@@ -1,0 +1,49 @@
+name: Controllo novità su Drive
+
+on:
+  schedule:
+    - cron: '30 4 * * *'      # ogni giorno alle 04:30 UTC (05:30/06:30 in Italia)
+  workflow_dispatch:           # permette anche di avviarlo a mano dalla scheda Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-archivio
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installa il browser invisibile
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Controlla Drive e aggiorna archivio.json
+        run: node scripts/sync.mjs
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID }}
+
+      - name: Salva su GitHub se ci sono novità
+        run: |
+          git config user.name "archivio-bot"
+          git config user.email "archivio-bot@users.noreply.github.com"
+          git fetch origin ${{ github.ref_name }}
+          git reset --mixed origin/${{ github.ref_name }}
+          git add archivio.json
+          if git diff --cached --quiet; then
+            echo "Nessuna novità da salvare."
+          else
+            git commit -m "Controllo Drive: nuovi brani da controllare"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
