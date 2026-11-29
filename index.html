@@ -2079,7 +2079,7 @@ async function publishArchive(){
   const btn=$('#pubBtn');btn.disabled=true;btn.textContent='Pubblico…';
   try{
     const base='/repos/'+ghcfg.repo+'/contents/'+ghcfg.path,ref='?ref='+encodeURIComponent(ghcfg.branch);
-    let done=false;
+    let done=false,lastMsg='';
     for(let tries=0;tries<3&&!done;tries++){
       const mr=await ghReq(base+ref);
       if(mr.status===401||mr.status===403)throw new Error('Token GitHub non valido o senza permessi');
@@ -2098,14 +2098,14 @@ async function publishArchive(){
       if(songs.size-merged.size>2){throw new Error('Pubblicazione annullata per sicurezza: l\'app ha '+songs.size+' brani ma ne stava per pubblicare '+merged.size+' (letti dal repository: '+nRemote+'). Non è stato modificato nulla.');}
       const out={...remote,v:2,exported:new Date().toISOString(),client:gcfg.client||remote.client||'',apiKey:gcfg.apiKey||remote.apiKey||'',songs:[...merged.values()]};
       const pr=await ghReq(base,{method:'PUT',body:JSON.stringify({message:'Aggiornamento archivio dall\'editor',content:b64utf8(JSON.stringify(out)),sha,branch:ghcfg.branch})});
-      if(pr.status===409||pr.status===422)continue;
+      if(pr.status===409||pr.status===422){try{lastMsg=pr.status+': '+((await pr.json()).message||'')}catch(e){lastMsg=String(pr.status)}continue;}
       if(pr.status===401||pr.status===403||pr.status===404)throw new Error('Il token non può scrivere in '+ghcfg.repo);
-      if(!pr.ok)throw new Error('Pubblicazione non riuscita ('+pr.status+')');
+      if(!pr.ok){let m='';try{m=(await pr.json()).message||''}catch(e){}throw new Error('Pubblicazione non riuscita ('+pr.status+') '+m);}
       Object.keys(dirtyMap).forEach(k=>delete dirtyMap[k]);lsSet(DIRTY_KEY,dirtyMap);delList=[];lsSet(DEL_KEY,delList);
       songs.clear();merged.forEach((v,k)=>songs.set(k,v));cacheLocal();refreshLists();
       done=true;toast('Pubblicato: tra uno o due minuti lo vedono tutti');
     }
-    if(!done)throw new Error('L\'archivio è cambiato nel frattempo: riprova');
+    if(!done)throw new Error('GitHub ha rifiutato il salvataggio ('+lastMsg+')');
   }catch(e){toast((e&&e.message)||'Pubblicazione non riuscita');}
   finally{btn.disabled=false;btn.textContent='Pubblica';updateAdminBar();}
 }
