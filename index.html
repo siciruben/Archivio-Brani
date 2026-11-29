@@ -126,6 +126,63 @@ body.dark .seg button.on{background:#636366}
 body.nochords .c,body.nochords .crow{display:none}
 
 
+/* ===== amministrazione ===== */
+.adminbar{background:var(--card);border-radius:16px;padding:14px 16px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.adminbar .ab-stats{font-size:14px;color:var(--ink2);line-height:1.5;flex:1 1 240px}
+.adminbar .ab-stats b{color:var(--ink)}
+.adminbar .btns{margin:0;display:flex;gap:8px}
+.badge{display:inline-block;font:700 10.5px var(--sf);letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:2px}
+.badge.b-new{background:color-mix(in srgb,#e8890c 18%,transparent);color:#b86a00}
+.badge.b-chg{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.badge.b-mis{background:var(--fill);color:var(--ink2)}
+.revbar{background:color-mix(in srgb,#e8890c 12%,var(--card));border:1px solid color-mix(in srgb,#e8890c 30%,transparent);border-radius:14px;padding:12px 14px;margin:14px 0 4px}
+.revbar .rv-t{font-size:14px;margin-bottom:10px;line-height:1.4}
+.revbar .rv-a{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===== editor a documento ===== */
+.doc .tools{gap:10px}
+.docmeta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.docmeta label{display:block;font-size:12px;font-weight:600;color:var(--ink3);margin:0 0 4px 2px}
+.docmeta input{width:100%;border:0;border-radius:11px;background:var(--card);color:var(--ink);padding:10px 12px;font-size:15px;outline:none;box-sizing:border-box}
+.docmeta input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.docmeta .full{grid-column:1/-1}
+.docver{margin:12px 0 4px}
+.docver .vr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.docver .va{display:flex;gap:6px;flex-wrap:wrap}
+.dblk{background:var(--card);border-radius:18px;padding:14px 14px 10px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.dhead{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.dlabel{flex:1;min-width:0;border:0;border-radius:999px;background:var(--fill2);color:var(--ink);font:700 13px var(--sf);letter-spacing:.04em;padding:7px 14px;outline:none}
+.dlabel:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.ib{border:0;background:var(--fill);color:var(--ink2);border-radius:9px;min-width:34px;height:34px;font-size:14px;font-weight:600;padding:0 9px}
+.ib:active{transform:scale(.94)}
+.ib.danger{color:var(--danger)}
+.dline{display:flex;align-items:flex-end;gap:6px;margin:0 0 .45em}
+.dunits{flex:1;min-width:0;display:flex;flex-wrap:wrap;font-size:17px;line-height:1.2;font-weight:500}
+.dunit{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;display:inline-flex;flex-direction:column;border-radius:6px}
+.dunit:hover,.dunit:focus-visible{background:var(--fill2)}
+.dc{font:700 .68em var(--mono);color:var(--chord);min-height:1.45em;padding:0 .2em .05em;white-space:pre}
+.dc.empty{color:var(--ink3)}
+.dc.empty::before{content:'+';opacity:.3;font-weight:600}
+.dt{white-space:pre;min-height:1.2em}
+.drow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 .45em}
+.drow .ch{border:0;border-radius:.55em;background:color-mix(in srgb,var(--chord) 12%,transparent);color:var(--chord);font:700 14px var(--mono);padding:.3em .7em}
+.drow .tx{font:600 13px var(--mono);color:var(--ink3);padding:0 2px}
+.drow .ch.add{background:var(--fill);color:var(--ink2)}
+.dgap{height:14px;position:relative}
+.dgap::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--sep)}
+.dfoot{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dfoot .btn{padding:7px 12px;font-size:13px}
+.doctools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+#docRaw{width:100%;min-height:62vh;border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:14px;font:13px/1.5 var(--mono);box-sizing:border-box;outline:none;margin-top:12px;resize:vertical}
+.docaudio{margin:18px 0}
+.docaudio .arow2{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:14px}
+.docaudio .arow2+.arow2{border-top:.5px solid var(--sep)}
+.docaudio .arow2 .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal .mrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.modal textarea{width:100%;min-height:110px;border:0;border-radius:11px;background:var(--card);color:var(--ink);padding:11px 12px;font-size:16px;box-sizing:border-box;margin-top:8px;outline:none}
+.modal .mlist button{display:block;width:100%;text-align:left;border:0;background:none;padding:13px 4px;font-size:16px;color:var(--ink);border-bottom:.5px solid var(--sep)}
+.modal .mlist button.danger{color:var(--danger)}
+
 /* ===== testi: nuova grafica ===== */
 .sheet{background:var(--card);border-radius:22px;padding:28px 28px 38px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 34px rgba(0,0,0,.05)}
 body.dark .sheet{box-shadow:none}
@@ -252,7 +309,11 @@ body.dark .sheet{box-shadow:none}
 <!-- CARICA -->
 <main id="vUpload" class="wrap hidden">
   <h1 class="large">Carica</h1>
-  <p class="sub">Aggiungi brani all'archivio. Chi cerca li vedrà subito.</p>
+  <p class="sub">Aggiungi e correggi i brani. I brani nuovi da Drive restano nascosti agli altri finché non li approvi.</p>
+  <div class="adminbar hidden" id="adminBar">
+    <div class="ab-stats" id="abStats"></div>
+    <div class="btns"><button class="btn" id="syncBtn">Cerca novità su Drive</button><button class="btn primary" id="pubBtn">Pubblica</button></div>
+  </div>
   <div class="drop" id="drop">
     <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L7 8m5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></div>
     <h3>Trascina qui i file</h3>
@@ -274,6 +335,7 @@ body.dark .sheet{box-shadow:none}
   </div>
   <div class="section-h"><h2>Brani in archivio</h2><span id="upCount"></span></div>
   <div class="searchbox"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q2" type="search" placeholder="Filtra" autocomplete="off"></div>
+  <div class="chips" id="manageFilters" style="margin:4px 0 10px"></div>
   <div class="listcard" id="manage"></div>
   <div class="foot" id="storeNote"></div>
 </main>
@@ -311,6 +373,7 @@ body.dark .sheet{box-shadow:none}
     <div class="chips" id="sChips"></div>
     <div class="keypick hidden" id="keyPick"></div>
   </div>
+  <div class="revbar hidden" id="revBar"></div>
   <div class="verbar hidden" id="verBar"></div>
   <div id="audioBox" class="hidden" style="margin:14px 0 6px"></div>
   <div class="sheet" id="sheet"></div>
@@ -322,6 +385,37 @@ body.dark .sheet{box-shadow:none}
   <div class="help">Formato ChordPro: l'accordo va tra parentesi quadre prima della sillaba, es. <code>Non ho [A]bisogno</code>. Sezioni <code>{c: CHORUS}</code>; dati <code>{title: …}</code> <code>{artist: …}</code> <code>{key: E}</code> <code>{tempo: 70}</code> <code>{time: 4/4}</code>. Righe di soli accordi: <code>[A] / / / | [E] / / /</code>. Gradi: <code>[2] [4] [1/3] [5]</code> diventano accordi in base a <code>{key}</code> (2, 3 e 6 minori).</div>
   <textarea id="edText" spellcheck="false"></textarea>
 </main>
+
+<!-- EDITOR A DOCUMENTO -->
+<main id="vDoc" class="wrap hidden doc">
+  <div class="tools">
+    <button class="btn" id="docCancel">Annulla</button>
+    <div class="seg" id="docTabs"><button data-t="doc" class="on">Documento</button><button data-t="raw">ChordPro</button></div>
+    <div style="flex:1"></div>
+    <button class="btn primary" id="docSave">Salva</button>
+  </div>
+  <div id="docMeta" class="docmeta"></div>
+  <div id="docVer" class="docver"></div>
+  <div id="docBody"></div>
+  <div id="docTools" class="doctools"></div>
+  <textarea id="docRaw" class="hidden" spellcheck="false"></textarea>
+  <div id="docAudio" class="docaudio"></div>
+  <datalist id="secList"><option value="Verso 1"><option value="Verso 2"><option value="Verso 3"><option value="Pre-coro"><option value="Coro"><option value="Ponte"><option value="Intro"><option value="Strumentale"><option value="Finale"><option value="Verse 1"><option value="Verse 2"><option value="Chorus"><option value="Pre-chorus"><option value="Bridge"></datalist>
+  <datalist id="keyList"><option value="C"><option value="C#"><option value="D"><option value="Eb"><option value="E"><option value="F"><option value="F#"><option value="G"><option value="Ab"><option value="A"><option value="Bb"><option value="B"><option value="Am"><option value="Bm"><option value="Cm"><option value="Dm"><option value="Em"><option value="Fm"><option value="Gm"></datalist>
+</main>
+<div class="modal-bg" id="docModal"><div class="modal" id="docModalBox" style="max-width:540px"></div></div>
+
+<div class="modal-bg" id="ghModal"><div class="modal" style="max-width:520px">
+  <h3>Pubblica su GitHub</h3>
+  <div class="help" style="margin-top:4px">Il pulsante <b>Pubblica</b> aggiorna <code>archivio.json</code> direttamente nel repository: chi apre la pagina vede subito le modifiche. Il token resta salvato solo in questo browser.</div>
+  <label class="lb" for="ghRepo">Repository</label>
+  <input type="text" id="ghRepo" placeholder="utente/Archivio-Brani" autocomplete="off" spellcheck="false">
+  <label class="lb" for="ghToken">Token GitHub</label>
+  <input type="text" id="ghToken" placeholder="github_pat_…" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc">
+  <div class="note">Su GitHub: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate. Scegli solo questo repository e, in Permissions, <b>Contents: Read and write</b>.</div>
+  <div class="note" id="ghStatus"></div>
+  <div class="btns"><button class="btn" id="ghCancel">Chiudi</button><button class="btn primary" id="ghGo">Salva e pubblica</button></div>
+</div></div>
 
 <div class="modal-bg" id="driveModal"><div class="modal" style="max-width:520px">
   <h3>Importa da cartella Google Drive</h3>
@@ -841,6 +935,10 @@ function renderSheet(model,ctx,target){
 const LS_KEY='archivio.songs.v2', PREF_KEY='archivio.prefs.v2', TP_KEY='archivio.tp.v1';
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+const ADMIN=/[?&#]admin\b/.test(location.search+location.hash);
+const DIRTY_KEY='archivio.dirty.v1',DEL_KEY='archivio.deleted.v1';
+const dirtyMap=lsGet(DIRTY_KEY)||{};let delList=lsGet(DEL_KEY)||[];
+function markDirty(id){if(!ADMIN)return;dirtyMap[id]=Date.now();lsSet(DIRTY_KEY,dirtyMap);if(typeof updateAdminBar==='function')updateAdminBar();}
 const songs=new Map();
 (lsGet(LS_KEY)||lsGet('canzoniere.songs.v1')||[]).forEach(s=>s&&s.id&&songs.set(s.id,s));
 const prefs=Object.assign({mode:'chords',notation:'en',deg:'num',size:19,dark:false,speed:3},lsGet(PREF_KEY)||{});
@@ -851,13 +949,15 @@ let col=null, isEditor=true, online=false;
 const clean=o=>JSON.parse(JSON.stringify(o));
 
 async function persist(song){
-  songs.set(song.id,song);cacheLocal();refreshLists();
+  songs.set(song.id,song);cacheLocal();markDirty(song.id);refreshLists();
   if(!col)return true;
   try{await col.doc(song.id).set(clean(song));return true;}
   catch(e){toast(e&&e.code==='quota_exceeded'?'Archivio pieno: elimina qualche brano':'Salvataggio online non riuscito');return false;}
 }
 async function removeSong(id){
-  songs.delete(id);cacheLocal();refreshLists();
+  songs.delete(id);cacheLocal();
+  if(ADMIN){delete dirtyMap[id];lsSet(DIRTY_KEY,dirtyMap);if(!delList.includes(id))delList.push(id);lsSet(DEL_KEY,delList);if(typeof updateAdminBar==='function')updateAdminBar();}
+  refreshLists();
   if(col){try{await col.doc(id).delete();}catch(e){toast('Eliminazione online non riuscita');}}
 }
 async function initStore(){
@@ -898,6 +998,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');cl
 function uid(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function applyRole(){
   $('#tabUpload').classList.toggle('hidden',!isEditor);
+  const ab=$('#adminBar');if(ab)ab.classList.toggle('hidden',!(isEditor&&ADMIN));
   document.querySelectorAll('.edonly').forEach(e=>e.classList.toggle('hidden',!isEditor));
   if(!isEditor&&view==='upload')show('search');
 }
@@ -913,18 +1014,19 @@ function applyPrefs(){
 function show(v){
   stopScroll();view=v;
   if(v==='song'&&current)drawAudio();else{const ab=$('#audioBox');if(ab)ab.textContent='';stopAudio();}
-  for(const id of ['vSearch','vUpload','vSong','vEdit'])$('#'+id).classList.add('hidden');
-  const map={search:'vSearch',upload:'vUpload',song:'vSong',edit:'vEdit'};
+  for(const id of ['vSearch','vUpload','vSong','vEdit','vDoc'])$('#'+id).classList.add('hidden');
+  const map={search:'vSearch',upload:'vUpload',song:'vSong',edit:'vEdit',doc:'vDoc'};
   $('#'+map[v]).classList.remove('hidden');
-  const inner=v==='song'||v==='edit';
+  const inner=v==='song'||v==='edit'||v==='doc';
   $('#navMain').style.display=inner?'none':'contents';
   $('#backBtn').classList.toggle('hidden',!inner);
-  $('#backLab').textContent=v==='edit'?'Brano':(from==='upload'?'Carica':'Cerca');
+  $('#backLab').textContent=(v==='edit'||v==='doc')?'Brano':(from==='upload'?'Carica':'Cerca');
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='search'||v==='upload'){from=v;refreshLists();}
   window.scrollTo(0,0);
 }
 function goBack(){
+  if(view==='doc'){docCancel();return;}
   if(view==='edit'){ if(current&&current._new){current=null;show(from);} else {show('song');drawSong();} return; }
   current=null;show(from);
 }
@@ -937,7 +1039,9 @@ function metaLine(s){const m=parseCho(s.chordpro).meta;return [s.artist,m.tempo?
 function songRow(s,opts={}){
   const r=el(opts.div?'div':'button','row');
   
-  const m=el('div','main');m.appendChild(el('div','ttl',s.title));m.appendChild(el('div','meta',metaLine(s)||' '));r.appendChild(m);
+  const m=el('div','main');const tt=el('div','ttl',s.title);
+  if(ADMIN&&isEditor){const bg=badgeOf(s);if(bg)tt.appendChild(el('span','badge '+bg[1],bg[0]));}
+  m.appendChild(tt);m.appendChild(el('div','meta',metaLine(s)||' '));r.appendChild(m);
   if(opts.actions){
     const a=el('div','acts');
     const e=el('button','mini','Modifica');e.onclick=ev=>{ev.stopPropagation();current=s;from='upload';openEditor();};
@@ -950,6 +1054,7 @@ function songRow(s,opts={}){
   }
   return r;
 }
+function badgeOf(s){return s.review==='new'?['Da controllare','b-new']:s.driveChanged?['Cambiato su Drive','b-chg']:s.driveMissing?['Non più su Drive','b-mis']:null;}
 function sorted(){return [...songs.values()].sort((a,b)=>a.title.localeCompare(b.title,'it',{sensitivity:'base'}));}
 
 function renderSearch(){
@@ -984,13 +1089,21 @@ function renderSearch(){
   for(const s of res){let L=norm(s.title).charAt(0).toUpperCase();if(!/[A-Z]/.test(L))L='#';if(!groups.has(L))groups.set(L,[]);groups.get(L).push(s);}
   for(const [L,arr] of groups){const g=el('div','group');g.appendChild(el('div','glabel',L));const c=el('div','listcard');arr.forEach(s=>c.appendChild(songRow(s)));g.appendChild(c);out.appendChild(g);}
 }
+let manageFilter='';
 function renderManage(){
   const q=norm($('#q2').value.trim());
-  const arr=sorted().filter(s=>!q||norm(s.title+' '+(s.artist||'')).includes(q));
+  const all=sorted();
+  const cn=all.filter(x=>x.review==='new').length,cc=all.filter(x=>x.driveChanged).length,cm=all.filter(x=>x.driveMissing).length;
+  const fw=$('#manageFilters');fw.textContent='';
+  [['',`Tutti (${all.length})`],['new',`Da controllare (${cn})`],['changed',`Cambiati su Drive (${cc})`],['missing',`Non più su Drive (${cm})`]].forEach(([v,l])=>{
+    if(v==='changed'&&!cc&&manageFilter!==v)return;if(v==='missing'&&!cm&&manageFilter!==v)return;
+    const b=el('button','fchip'+(manageFilter===v?' on':''),l);b.onclick=()=>{manageFilter=v;renderManage();};fw.appendChild(b);
+  });
+  const arr=all.filter(x=>(!q||norm(x.title+' '+(x.artist||'')).includes(q))&&(!manageFilter||(manageFilter==='new'?x.review==='new':manageFilter==='changed'?x.driveChanged:x.driveMissing)));
   $('#upCount').textContent=songs.size?`${songs.size} bran${songs.size===1?'o':'i'}`:'';
   const m=$('#manage');m.textContent='';
   if(!arr.length){m.appendChild(el('div','empty',songs.size?'Nessun brano trovato.':'Nessun brano ancora.'));return;}
-  arr.forEach(s=>m.appendChild(songRow(s,{actions:true,div:true})));
+  arr.forEach(x=>m.appendChild(songRow(x,{actions:true,div:true})));
 }
 function refreshLists(){ if(view==='search')renderSearch(); else if(view==='upload')renderManage(); }
 
@@ -1117,6 +1230,29 @@ function drawAudio(){
 }
 const KEYS_KEY='archivio.keys.v1';
 const ukeys=lsGet(KEYS_KEY)||{};
+async function patchSong(s,fields){
+  const n={...s,...fields};Object.keys(n).forEach(k=>{if(n[k]===undefined)delete n[k];});
+  await persist(n);if(current&&current.id===s.id)current=n;return n;
+}
+function drawRevBar(){
+  const b=$('#revBar');b.textContent='';
+  const s=current;let msg='',acts=[];
+  if(ADMIN&&isEditor&&s){
+    if(s.review==='new'){
+      msg='Brano nuovo da Drive: gli altri non lo vedono finché non lo approvi. Controlla testo e accordi.';
+      acts=[['Modifica',()=>{from='upload';openEditor();}],['Approva',async()=>{await patchSong(s,{review:''});drawSong();toast('Approvato: premi Pubblica per renderlo visibile');}]];
+    }else if(s.driveChanged){
+      msg='Il documento è cambiato su Drive dopo l\'ultima revisione. Qui è rimasta la versione che hai approvato.';
+      acts=[['Reimporta da Drive',()=>reimportSong(s)],['Ignora',async()=>{await patchSong(s,{driveChanged:undefined,driveChangedSig:undefined});drawSong();}]];
+    }else if(s.driveMissing){
+      msg='Questo brano non risulta più nella cartella su Drive.';
+      acts=[['Tieni',async()=>{await patchSong(s,{driveMissing:undefined});drawSong();}],['Elimina',async()=>{if(await confirmBox('Eliminare il brano?',`"${s.title}" verrà tolto dall\'archivio.`)){await removeSong(s.id);current=null;show(from);}}]];
+    }
+  }
+  b.classList.toggle('hidden',!msg);if(!msg)return;
+  b.appendChild(el('div','rv-t',msg));
+  const r=el('div','rv-a');acts.forEach(([l,f],i)=>{const x=el('button','btn'+(i===0?' primary':''),l);x.onclick=f;r.appendChild(x);});b.appendChild(r);
+}
 function drawKeyPick(m,ukey){
   const box=$('#keyPick');box.textContent='';
   const need=!parseKey(m.key)&&/\[[^\]]+\]/.test(curCho());
@@ -1141,7 +1277,7 @@ function drawKeyPick(m,ukey){
 }
 function drawSong(){
   const model=parseCho(curCho());const m=model.meta;
-  drawVerBar();
+  drawVerBar();drawRevBar();
   $('#sTitle').textContent=(current.driveFolder?current.title:(m.title||current.title))||'Senza titolo';
   $('#sArtist').textContent=m.artist||'';
   const ukey=ukeys[current.id+'#'+curVer]||'';
@@ -1448,6 +1584,7 @@ function polishCho(cho,name){
     else break;
     i++;
   }
+  meta.key=(meta.key||'').replace(/^(DO|RE|MI|FA|SOL|LA|SI)/,m=>pNote(m));
   const items=[];
   const art=pArtist(meta.artist);
   if(art.intro){const r=pSplitLabel('Intro '+art.intro);items.push({t:'sec',label:'Intro'});if(r&&r.tail.length)items.push({t:'row',s:pRowOut(r.tail)});else items.push({t:'line',s:art.intro});items.push({t:'blank'});}
@@ -1587,7 +1724,7 @@ function confirmBox(title,text){
     $('#confirmYes').onclick=()=>done(true);$('#confirmNo').onclick=()=>done(false);
   });
 }
-function openEditor(){$('#edText').value=curCho();show('edit');}
+function openEditor(){openDoc();}
 
 /* wiring */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v);});
@@ -1772,6 +1909,66 @@ async function downloadDrive(f){
   const blob=await (await gfetch(url)).blob();
   return new File([blob],name,{type:blob.type});
 }
+const sigBody=x=>String(x||'').replace(/^v\d+\|/,'');
+/* crea (o rifà) un brano dai documenti di una cartella di Drive */
+async function buildSongFromGroup(g,sig,ex){
+  const docs=g.docs.slice().sort((a,b)=>scoreDoc(b)-scoreDoc(a));
+  const versions=[],errs=[];
+  for(const d of docs){
+    try{const cho=await fileToCho(await downloadDrive(d));versions.push({id:d.id,name:d.name.replace(/\.[^.]+$/,''),cho,modified:d.modifiedTime});}
+    catch(e){errs.push(d.name+': '+((e&&e.message)||'errore'));}
+  }
+  if(!versions.length)throw new Error(errs[0]||'Nessun documento leggibile');
+  const meta=songMetaFromCho(versions[0].cho);const now=Date.now();
+  const s={id:ex?ex.id:uid(),title:ex?ex.title:g.name,artist:meta.artist,key:meta.key,chordpro:versions[0].cho,versions,
+    audio:g.audio.map(a=>({id:a.id,name:a.name,mime:a.mimeType,size:a.size||'',path:a.path||''})),
+    driveFolder:g.id,area:g.area||(ex&&ex.area)||'',driveSig:sig,driveSynced:now,source:'Google Drive',
+    created:ex?ex.created||now:now,updated:now};
+  return {s,errs};
+}
+/* controlla la cartella: importa i brani nuovi (nascosti, "da controllare"), segnala quelli cambiati o spariti */
+async function driveSync(rootId,sub,hooks){
+  hooks=hooks||{};
+  const rep={added:0,updated:0,changed:0,skipped:0,missing:0,failed:0,total:0,errors:[]};
+  const nodes=await scanTree(rootId,sub,hooks.onScan);
+  const groups=buildSongs(nodes,rootId);
+  rep.total=groups.length;rep.nodes=nodes.size;rep.stats=nodes.stats;
+  if(!groups.length)return rep;
+  const byFolder=new Map();songs.forEach(x=>{if(x.driveFolder)byFolder.set(x.driveFolder,x);});
+  const seen=new Set();
+  for(let i=0;i<groups.length;i++){
+    const g=groups[i],sig=sigOf(g);seen.add(g.id);
+    const ex=byFolder.get(g.id);
+    const h=hooks.onItem?hooks.onItem({g,i,n:groups.length}):null;
+    const fin=(st,msg,song)=>{if(h)h.done(st,msg,song);};
+    try{
+      if(ex&&sigBody(ex.driveSig)===sigBody(sig)){
+        if(ex.driveMissing)await patchSong(ex,{driveMissing:undefined});
+        rep.skipped++;fin('ok','Già aggiornato',ex);
+      }else if(ex&&(ex.review!=='new'||ex.edited)){
+        await patchSong(ex,{driveChanged:true,driveChangedSig:sig});
+        rep.changed++;fin('ok','Cambiato su Drive: da verificare',ex);
+      }else{
+        const {s:ns,errs}=await buildSongFromGroup(g,sig,ex);
+        ns.review='new';await persist(ns);
+        ex?rep.updated++:rep.added++;
+        fin('ok',['Nuovo, da controllare',ns.versions.length>1?ns.versions.length+' versioni':'',ns.audio.length?ns.audio.length+' audio':'',errs.length?errs.length+' non leggibili':''].filter(Boolean).join(' · '),ns);
+      }
+    }catch(e){rep.failed++;rep.errors.push(g.name+': '+((e&&e.message)||e));fin('err',(e&&e.message)||'Errore',null);}
+  }
+  const known=[...songs.values()].filter(x=>x.driveFolder);
+  if(known.length&&seen.size>=known.length*0.5){
+    for(const x of known)if(!seen.has(x.driveFolder)&&!x.driveMissing){await patchSong(x,{driveMissing:true});rep.missing++;}
+  }
+  return rep;
+}
+function logHook(){
+  return {onItem:({g,i,n})=>{
+    const it={file:g.name,title:g.name,st:'wip',msg:`Drive ${i+1}/${n}…`};logItems.push(it);renderLog();
+    return {done:(st,msg,song)=>{it.st=st;it.msg=msg;if(song)it.id=song.id;renderLog();}};
+  }};
+}
+const repText=r=>`${r.added+r.updated} nuovi, ${r.changed} cambiati, ${r.missing} non più su Drive${r.failed?`, ${r.failed} errori`:''}`;
 async function importDrive(){
   gcfg.client=$('#gClient').value.trim();gcfg.folder=$('#gFolder').value.trim();gcfg.sub=$('#gSub').checked;gcfg.apiKey=($('#gKey').value||'').trim();lsSet(GCFG_KEY,gcfg);
   const id=folderId(gcfg.folder);
@@ -1781,49 +1978,50 @@ async function importDrive(){
   try{
     gStatus('Accesso a Google…');await getToken();
     gStatus('Lettura della cartella…');
-    const nodes=await scanTree(id,gcfg.sub,n=>gStatus('Lettura delle cartelle… ('+n+')'));
-    const groups=buildSongs(nodes,id);
-    if(!groups.length){
-      const st=nodes.stats||{};
-      gStatus('Nessun documento trovato. Visitate '+nodes.size+' cartelle ('+(st.shortcuts||0)+' collegamenti, '+(st.audio||0)+' audio, '+(st.other||0)+' altri file). '
-        +((st.shortcuts&&nodes.size<=1)||nodes.size<=3?'Probabile causa: l\'account Google con cui hai fatto l\'accesso non ha accesso alle cartelle di destinazione dei collegamenti. Accedi con un account che le vede, oppure condividile con questo account.':'Controlla che i file siano .docx, PDF o Google Docs.'),true);
+    const hk=logHook(),oi=hk.onItem;let closed=false;
+    hk.onScan=n=>gStatus('Lettura delle cartelle… ('+n+')');
+    hk.onItem=a=>{if(!closed){$('#driveModal').classList.remove('open');closed=true;}return oi(a);};
+    const rep=await driveSync(id,gcfg.sub,hk);
+    if(!rep.total){
+      const st=rep.stats||{};
+      gStatus('Nessun documento trovato. Visitate '+rep.nodes+' cartelle ('+(st.shortcuts||0)+' collegamenti, '+(st.audio||0)+' audio, '+(st.other||0)+' altri file). '
+        +((st.shortcuts&&rep.nodes<=1)||rep.nodes<=3?'Probabile causa: l\'account Google con cui hai fatto l\'accesso non ha accesso alle cartelle di destinazione dei collegamenti. Accedi con un account che le vede, oppure condividile con questo account.':'Controlla che i file siano .docx, PDF o Google Docs.'),true);
       return;
     }
-    $('#driveModal').classList.remove('open');
-    let n=0,skip=0,fail=0;
-    for(let i=0;i<groups.length;i++){
-      const g=groups[i],sig=sigOf(g);
-      const ex=[...songs.values()].find(x=>x.driveFolder===g.id);
-      const it={file:g.name,title:g.name,st:'wip',msg:`Drive ${i+1}/${groups.length}…`};logItems.push(it);renderLog();
-      try{
-        if(ex&&ex.driveSig===sig){it.st='ok';it.id=ex.id;it.msg='Già aggiornato';skip++;}
-        else if(ex&&ex.updated>(ex.driveSynced||0)+1000){it.st='ok';it.id=ex.id;it.msg='Modificato nell\'app: non sovrascritto';skip++;}
-        else{
-          const docs=g.docs.slice().sort((a,b)=>scoreDoc(b)-scoreDoc(a));
-          const versions=[],errs=[];
-          for(const d of docs){
-            try{const cho=await fileToCho(await downloadDrive(d));versions.push({id:d.id,name:d.name.replace(/\.[^.]+$/,''),cho,modified:d.modifiedTime});}
-            catch(e){errs.push(d.name+': '+((e&&e.message)||'errore'));}
-          }
-          if(!versions.length)throw new Error(errs[0]||'Nessun documento leggibile');
-          const meta=songMetaFromCho(versions[0].cho);
-          const now=Date.now();
-          const s={id:ex?ex.id:uid(),title:g.name,artist:meta.artist,key:meta.key,chordpro:versions[0].cho,versions,
-            audio:g.audio.map(a=>({id:a.id,name:a.name,mime:a.mimeType,size:a.size||'',path:a.path||''})),
-            driveFolder:g.id,area:g.area||'',driveSig:sig,driveSynced:now,source:'Google Drive',created:ex?ex.created||now:now,updated:now};
-          await persist(s);
-          it.st='ok';it.id=s.id;
-          it.msg=[versions.length>1?versions.length+' versioni':'',s.audio.length?s.audio.length+' audio':'',errs.length?errs.length+' non leggibili':'',s.key?'Tonalità '+s.key:''].filter(Boolean).join(' · ')||'Importato';
-          n++;
-        }
-      }catch(e){console.error(e);it.st='err';it.msg=(e&&e.message)||'Errore';fail++;}
-      renderLog();
-    }
-    toast(`Drive: ${n} brani importati${skip?`, ${skip} invariati`:''}${fail?`, ${fail} errori`:''}`);
+    toast('Drive: '+repText(rep));
   }catch(e){
     console.error(e);
     gStatus((e&&e.message)||'Impossibile collegarsi a Google Drive',true);
-  }finally{go.disabled=false;}
+  }finally{go.disabled=false;updateAdminBar();}
+}
+async function quickSync(){
+  const id=folderId(gcfg.folder);
+  if(!gcfg.client||!id){$('#driveBtn').click();return;}
+  const b=$('#syncBtn');b.disabled=true;b.textContent='Controllo…';
+  try{
+    await getToken();
+    const rep=await driveSync(id,gcfg.sub,logHook());
+    toast(rep.total?'Drive: '+repText(rep):'Nessun documento trovato su Drive');
+  }catch(e){toast((e&&e.message)||'Controllo non riuscito');}
+  finally{b.disabled=false;b.textContent='Cerca novità su Drive';updateAdminBar();}
+}
+async function reimportSong(s){
+  try{
+    toast('Lettura da Drive…');await getToken();
+    const nodes=await scanTree(s.driveFolder,true);
+    const g=buildSongs(nodes,s.driveFolder).find(x=>x.id===s.driveFolder);
+    if(!g)throw new Error('Cartella non trovata su Drive');
+    const {s:ns}=await buildSongFromGroup(g,sigOf(g),s);
+    ns.area=s.area||'';ns.review='';curVer=0;
+    await persist(ns);current=ns;drawSong();toast('Reimportato da Drive');
+  }catch(e){toast((e&&e.message)||'Reimportazione non riuscita');}
+}
+/* usato dal controllo automatico (GitHub Actions): token e archivio arrivano dal chiamante */
+async function headlessSync(a){
+  gToken=a.token;gTokenExp=Date.now()+3.3e6;
+  songs.clear();(a.songs||[]).forEach(x=>x&&x.id&&songs.set(x.id,x));
+  const rep=await driveSync(a.root,a.sub!==false,{});
+  return {rep,songs:[...songs.values()]};
 }
 $('#driveBtn').onclick=()=>{
   $('#gClient').value=gcfg.client;$('#gFolder').value=gcfg.folder;$('#gSub').checked=gcfg.sub;$('#gKey').value=gcfg.apiKey||'';gStatus('');
@@ -1831,26 +2029,100 @@ $('#driveBtn').onclick=()=>{
 };
 $('#driveCancel').onclick=()=>$('#driveModal').classList.remove('open');
 $('#driveGo').onclick=importDrive;
+$('#syncBtn').onclick=quickSync;
 $('#folder').addEventListener('change',e=>{importFiles(e.target.files,true);e.target.value='';});
 
 /* ============================================================
    ARCHIVIO CONDIVISO: archivio.json (lettura) / ?admin (importa ed esporta)
    ============================================================ */
-const ADMIN=/[?&#]admin\b/.test(location.search+location.hash);
-async function loadArchive(){
-  if(ADMIN){document.title='Archivio brani · amministratore';return;}
+async function fetchArchive(){
+  const r=await fetch('archivio.json?'+Date.now(),{cache:'no-store'});
+  if(!r.ok)return null;
+  const j=await r.json();return j&&Array.isArray(j.songs)?j:null;
+}
+/* amministratore: porta nella copia di lavoro le novità del repository, tenendo le modifiche non ancora pubblicate */
+async function adminPull(){
   try{
-    const r=await fetch('archivio.json',{cache:'no-store'});
-    if(!r.ok)return;
-    const j=await r.json();
-    if(!j||!Array.isArray(j.songs))return;
-    songs.clear();j.songs.forEach(x=>x&&x.id&&songs.set(x.id,x));
+    const j=await fetchArchive();if(!j)return;
+    if(j.client&&!gcfg.client)gcfg.client=j.client;if(j.apiKey&&!gcfg.apiKey)gcfg.apiKey=j.apiKey;
+    const ids=new Set();
+    j.songs.forEach(x=>{
+      if(!x||!x.id)return;ids.add(x.id);
+      if(delList.includes(x.id)||dirtyMap[x.id])return;
+      songs.set(x.id,x);
+    });
+    [...songs.keys()].forEach(id=>{if(!ids.has(id)&&!dirtyMap[id])songs.delete(id);});
+    cacheLocal();refreshLists();updateAdminBar();
+  }catch(e){}
+}
+async function loadArchive(){
+  if(ADMIN){document.title='Archivio brani · amministratore';await adminPull();return;}
+  try{
+    const j=await fetchArchive();
+    if(!j)return;
+    songs.clear();j.songs.forEach(x=>{if(x&&x.id&&x.review!=='new')songs.set(x.id,x);});
     if(j.client&&!gcfg.client)gcfg.client=j.client;
     if(j.apiKey&&!gcfg.apiKey)gcfg.apiKey=j.apiKey;
     isEditor=false;applyRole();refreshLists();
     const d=j.exported?new Date(j.exported).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'';
     $('#storeNote').textContent='Archivio condiviso'+(d?' · aggiornato al '+d:'')+'.';
   }catch(e){}
+}
+/* ---------- pubblicazione su GitHub ---------- */
+const GH_KEY='archivio.gh.v1';
+const ghcfg=Object.assign({repo:'siciruben/Archivio-Brani',branch:'main',path:'archivio.json',token:''},lsGet(GH_KEY)||{});
+function b64utf8(str){const b=new TextEncoder().encode(str);let t='';for(let i=0;i<b.length;i+=0x8000)t+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(t);}
+const ghReq=(url,opt)=>fetch('https://api.github.com'+url,{...opt,headers:{Authorization:'Bearer '+ghcfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...((opt&&opt.headers)||{})}});
+function ghStatus(t,err){const e=$('#ghStatus');e.textContent=t||'';e.style.color=err?'var(--danger)':'';}
+async function publishArchive(){
+  if(!ghcfg.token||!ghcfg.repo){$('#ghRepo').value=ghcfg.repo;$('#ghToken').value=ghcfg.token;ghStatus('');$('#ghModal').classList.add('open');return;}
+  const btn=$('#pubBtn');btn.disabled=true;btn.textContent='Pubblico…';
+  try{
+    const base='/repos/'+ghcfg.repo+'/contents/'+ghcfg.path,ref='?ref='+encodeURIComponent(ghcfg.branch);
+    let done=false;
+    for(let tries=0;tries<3&&!done;tries++){
+      const mr=await ghReq(base+ref);
+      if(mr.status===401||mr.status===403)throw new Error('Token GitHub non valido o senza permessi');
+      let sha,remote={songs:[]};
+      if(mr.ok){
+        sha=(await mr.json()).sha;
+        const rr=await ghReq(base+ref,{headers:{Accept:'application/vnd.github.raw+json'}});
+        if(!rr.ok)throw new Error('Lettura dell\'archivio non riuscita ('+rr.status+')');
+        remote=await rr.json();
+      }else if(mr.status!==404)throw new Error('GitHub: errore '+mr.status);
+      const merged=new Map();
+      (remote.songs||[]).forEach(x=>{if(x&&x.id)merged.set(x.id,x);});
+      delList.forEach(id=>merged.delete(id));
+      Object.keys(dirtyMap).forEach(id=>{const l=songs.get(id);if(l){const c=clean(l);delete c._new;delete c._lyr;merged.set(id,c);}});
+      const out={...remote,v:2,exported:new Date().toISOString(),client:gcfg.client||remote.client||'',apiKey:gcfg.apiKey||remote.apiKey||'',songs:[...merged.values()]};
+      const pr=await ghReq(base,{method:'PUT',body:JSON.stringify({message:'Aggiornamento archivio dall\'editor',content:b64utf8(JSON.stringify(out)),sha,branch:ghcfg.branch})});
+      if(pr.status===409||pr.status===422)continue;
+      if(pr.status===401||pr.status===403||pr.status===404)throw new Error('Il token non può scrivere in '+ghcfg.repo);
+      if(!pr.ok)throw new Error('Pubblicazione non riuscita ('+pr.status+')');
+      Object.keys(dirtyMap).forEach(k=>delete dirtyMap[k]);lsSet(DIRTY_KEY,dirtyMap);delList=[];lsSet(DEL_KEY,delList);
+      songs.clear();merged.forEach((v,k)=>songs.set(k,v));cacheLocal();refreshLists();
+      done=true;toast('Pubblicato: tra uno o due minuti lo vedono tutti');
+    }
+    if(!done)throw new Error('L\'archivio è cambiato nel frattempo: riprova');
+  }catch(e){toast((e&&e.message)||'Pubblicazione non riuscita');}
+  finally{btn.disabled=false;btn.textContent='Pubblica';updateAdminBar();}
+}
+$('#pubBtn').onclick=publishArchive;
+$('#ghCancel').onclick=()=>$('#ghModal').classList.remove('open');
+$('#ghGo').onclick=()=>{
+  const repo=$('#ghRepo').value.trim(),tok=$('#ghToken').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){ghStatus('Scrivi il repository come utente/nome.',true);return;}
+  if(tok.length<20){ghStatus('Incolla il token GitHub.',true);return;}
+  ghcfg.repo=repo;ghcfg.token=tok;lsSet(GH_KEY,ghcfg);$('#ghModal').classList.remove('open');publishArchive();
+};
+function updateAdminBar(){
+  const b=$('#abStats');if(!b||!ADMIN)return;
+  const all=[...songs.values()];
+  const n=all.filter(x=>x.review==='new').length,c=all.filter(x=>x.driveChanged).length,m=all.filter(x=>x.driveMissing).length,d=Object.keys(dirtyMap).length+delList.length;
+  const parts=[];
+  if(n)parts.push(`<b>${n}</b> da controllare`);if(c)parts.push(`<b>${c}</b> cambiati su Drive`);if(m)parts.push(`<b>${m}</b> non più su Drive`);
+  b.innerHTML=(parts.length?parts.join(' · '):'Nessun brano da controllare')+'<br>'+(d?`<b>${d}</b> modific${d===1?'a':'he'} non ancora pubblicat${d===1?'a':'e'}`:'Tutto pubblicato');
+  const pb=$('#pubBtn');if(pb)pb.classList.toggle('primary',d>0);
 }
 $('#exportBtn').onclick=()=>{
   const list=[...songs.values()].map(x=>{const c={...x};delete c._new;delete c._lyr;return c;});
@@ -1861,6 +2133,346 @@ $('#exportBtn').onclick=()=>{
   toast(list.length+' brani esportati: carica archivio.json su GitHub');
 };
 
+/* ============================================================
+   EDITOR A DOCUMENTO
+   ============================================================ */
+let D=null;
+function docParse(cho){
+  const meta={title:'',artist:'',key:'',tempo:'',time:'',capo:''};const items=[];let head=true;
+  for(const raw of String(cho||'').replace(/\r\n?/g,'\n').split('\n')){
+    const t=raw.trim();
+    const d=t.match(/^\{\s*([\w-]+)\s*:?\s*(.*?)\s*\}$/);
+    if(d){
+      const k=d[1].toLowerCase(),v=d[2];
+      if(head){
+        if(k==='title'||k==='t'){meta.title=v;continue;}
+        if(['artist','subtitle','st','composer'].includes(k)){meta.artist=meta.artist||v;continue;}
+        if(k==='key'){meta.key=v;continue;}if(k==='tempo'||k==='bpm'){meta.tempo=v;continue;}
+        if(k==='time'){meta.time=v;continue;}if(k==='capo'){meta.capo=v;continue;}
+      }
+      head=false;
+      if(['c','comment','ci','comment_italic','cb','label','section'].includes(k))items.push({t:'sec',label:v});
+      else items.push({t:'dir',s:t});
+      continue;
+    }
+    if(!t){if(items.length&&items[items.length-1].t!=='blank')items.push({t:'blank'});continue;}
+    head=false;
+    items.push({t:t.includes('[')&&P_CROW.test(pOutside(t))?'row':'line',s:t});
+  }
+  while(items.length&&items[items.length-1].t==='blank')items.pop();
+  return {meta,items};
+}
+function docSerialize(title,meta,items){
+  const out=['{title: '+(title||'')+'}'];
+  if(meta.artist)out.push('{artist: '+meta.artist+'}');
+  if(meta.key)out.push('{key: '+meta.key+'}');
+  if(meta.tempo)out.push('{tempo: '+meta.tempo+'}');
+  if(meta.time)out.push('{time: '+meta.time+'}');
+  if(meta.capo)out.push('{capo: '+meta.capo+'}');
+  out.push('');let pb=true;
+  items.forEach(it=>{
+    if(it.t==='blank'){if(!pb){out.push('');pb=true;}return;}
+    if(it.t==='sec'){if(!pb)out.push('');out.push('{c: '+it.label+'}');pb=false;return;}
+    out.push(it.s);pb=false;
+  });
+  while(out.length&&out[out.length-1]==='')out.pop();
+  return out.join('\n')+'\n';
+}
+const pBuild=(text,ch)=>{ch=ch.slice().sort((a,b)=>a.pos-b.pos);let o='',l=0;ch.forEach(c=>{o+=text.slice(l,c.pos)+'['+c.c+']';l=c.pos;});return o+text.slice(l);};
+function docDirty(){if(D)D.dirty=true;}
+function openDoc(){
+  const s=current;
+  const vs=s.versions&&s.versions.length?s.versions.map(v=>({...v})):[{name:'Principale',cho:s.chordpro}];
+  D={title:s.title||'',versions:vs,hadVersions:!!(s.versions&&s.versions.length),vi:Math.min(curVer,vs.length-1),tab:'doc',dirty:!!s._new,audio:(s.audio||[]).map(a=>({...a}))};
+  loadVersion(D.vi);
+  document.querySelectorAll('#docTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='doc'));
+  $('#docRaw').classList.add('hidden');
+  show('doc');renderDoc();
+}
+function loadVersion(i){const p=docParse(D.versions[i].cho);D.meta=p.meta;D.items=p.items;D.vi=i;D.grades=D.items.some(x=>(x.t==='row'||x.t==='line')&&/\[[1-7][^\]]*\]/.test(x.s));}
+function commitDoc(){
+  if(D.tab==='raw'){D.versions[D.vi].cho=$('#docRaw').value;}
+  else D.versions[D.vi].cho=docSerialize(D.title,D.meta,D.items);
+}
+async function docCancel(){
+  if(D&&D.dirty&&!(await confirmBox('Scartare le modifiche?','Le modifiche a questo brano non sono state salvate.')))return;
+  D=null;
+  if(current&&current._new){current=null;show(from);}else{show('song');drawSong();}
+}
+async function docSave(){
+  commitDoc();
+  const vs=D.versions;const meta=songMetaFromCho(vs[0].cho);
+  const base={...current};delete base._new;delete base._lyr;
+  const s={...base,title:D.title.trim()||meta.title||base.title||'Senza titolo',artist:meta.artist,key:meta.key,audio:D.audio,chordpro:vs[0].cho,updated:Date.now(),edited:true};
+  if(D.hadVersions||vs.length>1)s.versions=vs.map(v=>({...v}));else delete s.versions;
+  if(!s.audio.length)delete s.audio;
+  const vi=D.vi;D=null;
+  await persist(s);current=s;curVer=Math.min(vi,(s.versions||[1]).length-1);
+  show('song');drawSong();toast('Salvato');
+}
+/* ---- finestra di servizio ---- */
+function docModal(title,build){
+  const m=$('#docModal'),box=$('#docModalBox');box.textContent='';
+  if(title)box.appendChild(el('h3','',title));
+  const close=()=>m.classList.remove('open');
+  build(box,close);
+  const b=el('div','btns');const c=el('button','btn','Chiudi');c.onclick=close;b.appendChild(c);box.appendChild(b);
+  m.classList.add('open');m.onclick=e=>{if(e.target===m)close();};
+}
+const diatonic=k=>{
+  const iv=k.minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],q=k.minor?['m','dim','','m','m','','']:['','m','m','','','m','dim'];
+  return iv.map((v,i)=>noteName((k.pc+v)%12,k.flat,'en')+q[i]);
+};
+function pickChord(o){
+  docModal(o.title,(box,close)=>{
+    const done=c=>{close();o.set(c);};
+    const key=parseKey(D.meta.key);
+    const chip=(row,lab,on,fn)=>{const b=el('button','fchip'+(on?' on':''),lab);b.onclick=fn;row.appendChild(b);return b;};
+    if(key){box.appendChild(el('div','kp-note','Accordi della tonalità'));const r=el('div','kp-row');diatonic(key).forEach(c=>chip(r,c,c===o.cur,()=>done(c)));box.appendChild(r);}
+    if(D.grades){box.appendChild(el('div','kp-note','Gradi'));const r=el('div','kp-row');['1','2','3','4','5','6','7','2m','3m','6m','5/7','1/3','4/5'].forEach(c=>chip(r,c,c===o.cur,()=>done(c)));box.appendChild(r);}
+    box.appendChild(el('div','kp-note','Oppure componi l\'accordo'));
+    const inp=document.createElement('input');inp.type='text';inp.value=o.cur||'';inp.placeholder='es. Am7, D/F#';inp.autocomplete='off';inp.spellcheck=false;
+    let root='',suf='';const upd=()=>{if(root)inp.value=root+suf;};
+    const rr=el('div','kp-row'),sr=el('div','kp-row');
+    const rb=[],sb=[];
+    ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'].forEach(r=>rb.push(chip(rr,r,false,()=>{root=r;rb.forEach(x=>x.classList.toggle('on',x.textContent===r));upd();})));
+    ['','m','7','maj7','m7','sus4','sus2','add9','dim'].forEach(x=>sb.push(chip(sr,x||'maggiore',x==='',()=>{suf=x;sb.forEach(y=>y.classList.toggle('on',y.textContent===(x||'maggiore')));upd();})));
+    box.append(rr,sr,inp);
+    const act=el('div','mrow');
+    const ok=el('button','btn primary','Inserisci');ok.onclick=()=>{const v=inp.value.trim();if(v)done(v);};
+    act.appendChild(ok);
+    if(o.cur){const rm=el('button','btn danger','Togli accordo');rm.onclick=()=>done(null);act.appendChild(rm);}
+    box.appendChild(act);
+  });
+}
+function lineMenu(title,items){
+  docModal(title,(box,close)=>{
+    const l=el('div','mlist');
+    items.forEach(([lab,fn,danger])=>{if(!lab)return;const b=el('button',danger?'danger':'',lab);b.onclick=()=>{close();fn();};l.appendChild(b);});
+    box.appendChild(l);
+  });
+}
+/* ---- modifiche alle righe ---- */
+function setLineChord(i,pos,c){
+  const it=D.items[i],p=pInline(it.s);p.ch=p.ch.filter(x=>x.pos!==pos);if(c)p.ch.push({pos,c});
+  it.s=pBuild(p.text,p.ch);docDirty();renderDoc();
+}
+const rowToks=s=>{const t=[];const re=/\[([^\]]*)\]|([^\[\s][^\[]*)/g;let m;while((m=re.exec(s))){if(m[1]!=null)t.push({c:m[1]});else t.push({t:m[2].trim()});}return t;};
+const rowStr=t=>t.map(x=>x.c!=null?'['+x.c+']':x.t).join(' ');
+function setRowChord(i,k,c){
+  const t=rowToks(D.items[i].s);
+  if(k<0){if(c)t.push({c});}else if(c)t[k]={c};else t.splice(k,1);
+  if(!t.some(x=>x.c!=null)&&!t.length)D.items.splice(i,1);else D.items[i].s=rowStr(t);
+  docDirty();renderDoc();
+}
+function retext(it,txt){
+  const p=pInline(it.s),wa=pWords(p.text),wb=pWords(txt);
+  const ch=p.ch.map(c=>{
+    if(!wb.length)return {pos:0,c:c.c};
+    const wi=wa.findIndex(w=>w.b>c.pos);if(wi<0)return {pos:txt.length,c:c.c};
+    const tw=Math.min(wb.length-1,wa.length===wb.length?wi:Math.round(wi*wb.length/Math.max(1,wa.length)));
+    return {pos:wb[tw].a,c:c.c};
+  });
+  it.s=pBuild(txt,ch);
+}
+function editText(i){
+  const it=D.items[i];
+  docModal('Modifica il testo',(box,close)=>{
+    const ta=document.createElement('textarea');ta.value=pInline(it.s).text;box.appendChild(ta);setTimeout(()=>ta.focus(),50);
+    const act=el('div','mrow');const ok=el('button','btn primary','Applica');
+    ok.onclick=()=>{
+      const lines=ta.value.replace(/\r/g,'').split('\n');
+      retext(it,lines[0].replace(/\s+$/,''));
+      if(lines.length>1)D.items.splice(i+1,0,...lines.slice(1).filter(x=>x.trim()).map(x=>({t:'line',s:x.trim()})));
+      close();docDirty();renderDoc();
+    };
+    act.appendChild(ok);box.appendChild(act);
+  });
+}
+function lineActions(i){
+  const it=D.items[i];
+  lineMenu(it.t==='row'?'Riga di accordi':'Riga',[
+    it.t==='line'?['Modifica testo',()=>editText(i)]:null,
+    it.t==='line'?['Aggiungi una riga di accordi sopra',()=>{D.items.splice(i,0,{t:'row',s:''});pickChord({title:'Primo accordo',set:c=>{if(c){D.items[i].s='['+c+']';docDirty();}else D.items.splice(i,1);renderDoc();}});}]:null,
+    ['Aggiungi una riga di testo sotto',()=>{D.items.splice(i+1,0,{t:'line',s:''});docDirty();renderDoc();editText(i+1);}],
+    ['Spazio vuoto sotto',()=>{D.items.splice(i+1,0,{t:'blank'});docDirty();renderDoc();}],
+    ['Sposta su',()=>moveItem(i,-1)],['Sposta giù',()=>moveItem(i,1)],
+    ['Elimina',()=>{D.items.splice(i,1);docDirty();renderDoc();},true]
+  ].filter(Boolean));
+}
+function moveItem(i,d){
+  const j=i+d;if(j<0||j>=D.items.length||D.items[j].t==='sec')return;
+  const t=D.items[i];D.items[i]=D.items[j];D.items[j]=t;docDirty();renderDoc();
+}
+/* ---- sezioni ---- */
+function secRange(si){let e=si+1;while(e<D.items.length&&D.items[e].t!=='sec')e++;return [si,e];}
+function moveSection(si,d){
+  const secs=[];D.items.forEach((x,i)=>{if(x.t==='sec')secs.push(i);});
+  const k=secs.indexOf(si),o=secs[k+d];if(k<0||o===undefined)return;
+  const a=secRange(Math.min(si,o)),b=secRange(Math.max(si,o));
+  const A=D.items.slice(a[0],a[1]),B=D.items.slice(b[0],b[1]);
+  D.items.splice(a[0],b[1]-a[0],...B,...A);docDirty();renderDoc();
+}
+function mapChordsLine(srcS,dstS){
+  const a=pInline(srcS),wa=pWords(a.text),wb=pWords(dstS);
+  if(!a.ch.length||!wa.length||!wb.length)return dstS;
+  const ins=a.ch.map(c=>{const wi=wa.findIndex(w=>w.b>c.pos);if(wi<0)return {pos:dstS.length,c:c.c};return {pos:wb[Math.min(wb.length-1,Math.round(wi*wb.length/wa.length))].a,c:c.c};});
+  return pBuild(dstS,ins);
+}
+function copyChords(srcSi,dstSi){
+  const sr=secRange(srcSi),dr=secRange(dstSi);
+  const src=[];for(let i=sr[0]+1;i<sr[1];i++){const x=D.items[i];if(x.t==='line'){const prev=D.items[i-1];src.push({s:x.s,row:prev&&prev.t==='row'?prev.s:''});}}
+  let k=0;const out=[];let n=0;
+  for(let i=dr[0]+1;i<dr[1];i++){
+    const x=D.items[i];
+    if(x.t==='row')continue;
+    if(x.t==='line'&&k<src.length){
+      const sp=src[k++];const plain=pInline(x.s).text;
+      if(sp.row){out.push({t:'row',s:sp.row});n++;}
+      out.push({t:'line',s:pHasChord(sp.s)?mapChordsLine(sp.s,plain):x.s});if(pHasChord(sp.s))n++;
+    }else out.push(x);
+  }
+  D.items.splice(dr[0]+1,dr[1]-dr[0]-1,...out);docDirty();renderDoc();toast(n?'Accordi copiati':'Nessun accordo da copiare');
+}
+function addSection(){
+  const n=D.items.filter(x=>x.t==='sec'&&/^(verso|verse|strofa)/i.test(x.label)).length+1;
+  D.items.push({t:'blank'},{t:'sec',label:'Verso '+n},{t:'line',s:''});docDirty();renderDoc();
+}
+/* ---- disegno ---- */
+function lineUnits(s){
+  const p=pInline(s),text=p.text;const pos=new Set([0]);
+  pWords(text).forEach(w=>pos.add(w.a));p.ch.forEach(c=>pos.add(c.pos));
+  const arr=[...pos].filter(x=>x<=text.length).sort((a,b)=>a-b);
+  const units=arr.map((a,i)=>({pos:a,txt:text.slice(a,i+1<arr.length?arr[i+1]:text.length),c:p.ch.filter(c=>c.pos===a).map(c=>c.c).join(' ')}));
+  p.ch.filter(c=>c.pos>text.length).forEach(c=>units.push({pos:c.pos,txt:'',c:c.c}));
+  return units;
+}
+function renderDoc(){
+  const box=$('#docBody');box.textContent='';
+  // meta
+  const mb=$('#docMeta');mb.textContent='';
+  const fld=(lab,val,cls,fn,list)=>{const w=el('div',cls||'');w.appendChild(el('label','',lab));const i=document.createElement('input');i.type='text';i.value=val||'';if(list)i.setAttribute('list',list);i.autocomplete='off';i.oninput=()=>{fn(i.value);docDirty();};w.appendChild(i);mb.appendChild(w);};
+  fld('Titolo',D.title,'full',v=>{D.title=v;});
+  fld('Artista',D.meta.artist,'',v=>{D.meta.artist=v;});
+  fld('Tonalità',D.meta.key,'',v=>{D.meta.key=v;},'keyList');
+  fld('BPM',D.meta.tempo,'',v=>{D.meta.tempo=v;});
+  fld('Tempo (es. 4/4)',D.meta.time,'',v=>{D.meta.time=v;});
+  // versioni
+  const vb=$('#docVer');vb.textContent='';
+  const vr=el('div','vr');D.versions.forEach((v,i)=>{const b=el('button','fchip'+(i===D.vi?' on':''),v.name||('Versione '+(i+1)));b.onclick=()=>switchVersion(i);vr.appendChild(b);});
+  vb.appendChild(vr);
+  const va=el('div','va');
+  const vbtn=(l,f,d)=>{const b=el('button','btn'+(d?' danger':''),l);b.style.cssText='padding:6px 11px;font-size:13px';b.onclick=f;va.appendChild(b);};
+  vbtn('Rinomina',()=>docModal('Nome della versione',(bx,close)=>{const i=document.createElement('input');i.type='text';i.value=D.versions[D.vi].name||'';bx.appendChild(i);const a=el('div','mrow');const ok=el('button','btn primary','Salva');ok.onclick=()=>{D.versions[D.vi].name=i.value.trim()||'Versione';close();docDirty();renderDoc();};a.appendChild(ok);bx.appendChild(a);}));
+  vbtn('Duplica come nuova versione',()=>{commitDoc();D.versions.push({name:(D.versions[D.vi].name||'Versione')+' (copia)',cho:D.versions[D.vi].cho});D.hadVersions=true;switchVersion(D.versions.length-1);docDirty();});
+  if(D.versions.length>1){
+    if(D.vi>0)vbtn('Rendi principale',()=>{commitDoc();const v=D.versions.splice(D.vi,1)[0];D.versions.unshift(v);D.vi=0;docDirty();renderDoc();});
+    vbtn('Elimina versione',async()=>{if(await confirmBox('Eliminare la versione?','La versione "'+(D.versions[D.vi].name||'')+'" verrà tolta dal brano.')){D.versions.splice(D.vi,1);loadVersion(Math.max(0,D.vi-1));docDirty();renderDoc();}},true);
+  }
+  vb.appendChild(va);
+  // corpo
+  if(D.tab==='raw'){$('#docRaw').classList.remove('hidden');box.classList.add('hidden');$('#docTools').classList.add('hidden');}
+  else{$('#docRaw').classList.add('hidden');box.classList.remove('hidden');$('#docTools').classList.remove('hidden');}
+  const blocks=[];let cur=null;
+  D.items.forEach((it,i)=>{
+    if(it.t==='sec'){cur={si:i,idx:[]};blocks.push(cur);return;}
+    if(!cur){cur={si:-1,idx:[]};blocks.push(cur);}
+    cur.idx.push(i);
+  });
+  if(!blocks.length)blocks.push({si:-1,idx:[]});
+  blocks.forEach(B=>{
+    const bl=el('div','dblk'),hd=el('div','dhead');
+    if(B.si>=0){
+      const lab=document.createElement('input');lab.className='dlabel';lab.value=D.items[B.si].label;lab.setAttribute('list','secList');lab.setAttribute('aria-label','Nome della sezione');
+      lab.oninput=()=>{D.items[B.si].label=lab.value;docDirty();};hd.appendChild(lab);
+      const ib=(t,f,d,aria)=>{const b=el('button','ib'+(d?' danger':''),t);b.setAttribute('aria-label',aria||t);b.onclick=f;hd.appendChild(b);};
+      ib('↑',()=>moveSection(B.si,-1),0,'Sposta su');ib('↓',()=>moveSection(B.si,1),0,'Sposta giù');
+      ib('⧉',()=>{const r=secRange(B.si);D.items.splice(r[1],0,{t:'blank'},...D.items.slice(r[0],r[1]).map(x=>({...x})));docDirty();renderDoc();},0,'Duplica');
+      ib('✕',async()=>{if(await confirmBox('Eliminare la sezione?','"'+D.items[B.si].label+'" e il suo testo verranno tolti.')){const r=secRange(B.si);D.items.splice(r[0],r[1]-r[0]);docDirty();renderDoc();}},1,'Elimina');
+    }else{
+      hd.appendChild(el('div','dlabel','Prima della prima sezione'));hd.lastChild.style.opacity='.6';
+      const b=el('button','ib','Dai un nome');b.onclick=()=>{D.items.splice(0,0,{t:'sec',label:'Verso 1'});docDirty();renderDoc();};hd.appendChild(b);
+    }
+    bl.appendChild(hd);
+    B.idx.forEach(i=>{
+      const it=D.items[i];
+      if(it.t==='blank'){const g=el('div','dgap');g.title='Tocca per togliere lo spazio';g.style.cursor='pointer';g.onclick=()=>{D.items.splice(i,1);docDirty();renderDoc();};bl.appendChild(g);return;}
+      if(it.t==='dir'){const d=el('div','drow');d.appendChild(el('span','tx',it.s));bl.appendChild(d);return;}
+      const more=()=>{const m=el('button','ib','⋯');m.setAttribute('aria-label','Altre azioni');m.onclick=()=>lineActions(i);return m;};
+      if(it.t==='row'){
+        const r=el('div','drow');const toks=rowToks(it.s);
+        toks.forEach((t,k)=>{
+          if(t.c!=null){const b=el('button','ch',t.c.replace(/^\*/,''));b.onclick=()=>{if(t.c.startsWith('*')){setRowChord(i,k,null);return;}pickChord({title:'Cambia accordo',cur:t.c,set:c=>setRowChord(i,k,c)});};r.appendChild(b);}
+          else r.appendChild(el('span','tx',t.t));
+        });
+        const add=el('button','ch add','+');add.setAttribute('aria-label','Aggiungi accordo');add.onclick=()=>pickChord({title:'Aggiungi accordo',set:c=>setRowChord(i,-1,c)});r.appendChild(add);
+        r.appendChild(more());bl.appendChild(r);return;
+      }
+      const ln=el('div','dline'),us=el('div','dunits');
+      lineUnits(it.s).forEach(u=>{
+        const b=el('button','dunit');b.setAttribute('aria-label','Accordo su '+(u.txt.trim()||'inizio riga'));
+        b.appendChild(el('span','dc'+(u.c?'':' empty'),u.c));b.appendChild(el('span','dt',u.txt||' '));
+        b.onclick=()=>pickChord({title:'Accordo su «'+(u.txt.trim()||'inizio riga')+'»',cur:u.c.includes(' ')?'':u.c,set:c=>setLineChord(i,u.pos,c)});
+        us.appendChild(b);
+      });
+      ln.appendChild(us);ln.appendChild(more());bl.appendChild(ln);
+    });
+    const ft=el('div','dfoot');
+    const addL=el('button','btn','+ Riga');addL.onclick=()=>{const at=B.idx.length?B.idx[B.idx.length-1]+1:(B.si>=0?B.si+1:D.items.length);D.items.splice(at,0,{t:'line',s:''});docDirty();renderDoc();editText(at);};ft.appendChild(addL);
+    if(B.si>=0){
+      const others=D.items.map((x,i)=>x.t==='sec'&&i!==B.si?i:-1).filter(x=>x>=0);
+      if(others.length){const cp=el('button','btn','Copia accordi da…');cp.onclick=()=>lineMenu('Copia gli accordi da',others.map(o=>[D.items[o].label+' ('+D.items.slice(secRange(o)[0]+1,secRange(o)[1]).filter(x=>x.t==='line').length+' righe)',()=>copyChords(o,B.si)]));ft.appendChild(cp);}
+    }
+    bl.appendChild(ft);box.appendChild(bl);
+  });
+  // strumenti
+  const tb=$('#docTools');tb.textContent='';
+  const tool=(l,f)=>{const b=el('button','btn',l);b.onclick=f;tb.appendChild(b);};
+  tool('+ Sezione',addSection);
+  tool('Maiuscole normali',()=>{
+    const ls=D.items.filter(x=>x.t==='line'),ctx=pCapsCtx(ls.map(x=>x.s));let n=0;
+    ls.forEach(x=>{const o=pOutside(x.s);if(pLetters(o)>=3&&!/[a-zà-ÿ]/.test(o)&&/[A-ZÀ-Ý]/.test(o)){x.s=pCapsLine(x.s,ctx);n++;}});
+    if(n)docDirty();renderDoc();toast(n?n+' righe corrette':'Nessuna riga tutta in maiuscolo');
+  });
+  tool('Stessi accordi alle strofe uguali',()=>{const n=pPropagate(D.items);if(n)docDirty();renderDoc();toast(n?'Accordi aggiunti a '+n+' sezioni':'Niente da completare');});
+  tool('Pulizia automatica',async()=>{
+    if(!(await confirmBox('Pulizia automatica?','Rifà la formattazione di questa versione (sezioni, maiuscole, accordi). Puoi annullare tornando indietro senza salvare.')))return;
+    commitDoc();D.versions[D.vi].cho=polishCho(D.versions[D.vi].cho,'');loadVersion(D.vi);docDirty();renderDoc();toast('Pulito');
+  });
+  // audio
+  const ab=$('#docAudio');ab.textContent='';
+  ab.appendChild(el('div','glabel','Audio'));
+  const card=el('div','listcard');
+  D.audio.forEach((a,k)=>{const r=el('div','arow2');r.appendChild(el('div','nm',a.name+(a.path?' · '+a.path:'')));const x=el('button','ib danger','✕');x.setAttribute('aria-label','Togli audio');x.onclick=()=>{D.audio.splice(k,1);docDirty();renderDoc();};r.appendChild(x);card.appendChild(r);});
+  const addr=el('div','arow2');const addb=el('button','btn','Aggiungi audio da Drive');
+  addb.onclick=()=>docModal('Aggiungi un audio',(bx,close)=>{
+    bx.appendChild(el('div','kp-note','Incolla il link del file su Drive (o il suo ID) e dagli un nome.'));
+    const l=document.createElement('input');l.type='text';l.placeholder='https://drive.google.com/file/d/…';l.autocomplete='off';
+    const n=document.createElement('input');n.type='text';n.placeholder='Nome (es. Registrazione live)';n.autocomplete='off';
+    bx.append(l,n);const a=el('div','mrow');const ok=el('button','btn primary','Aggiungi');
+    ok.onclick=()=>{const m=l.value.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/)||l.value.trim().match(/^([\w-]{20,})$/);const id=m&&(m[1]||m[2]);if(!id){toast('Link non riconosciuto');return;}D.audio.push({id,name:n.value.trim()||'Audio',mime:'',size:'',path:''});close();docDirty();renderDoc();};
+    a.appendChild(ok);bx.appendChild(a);
+  });
+  addr.appendChild(addb);card.appendChild(addr);ab.appendChild(card);
+}
+function switchVersion(i){
+  commitDoc();
+  if(D.tab==='raw'){D.tab='doc';document.querySelectorAll('#docTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='doc'));}
+  loadVersion(i);renderDoc();
+}
+$('#docTabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!D||b.dataset.t===D.tab)return;
+  commitDoc();
+  if(b.dataset.t==='raw'){D.tab='raw';$('#docRaw').value=D.versions[D.vi].cho;}
+  else{D.tab='doc';loadVersion(D.vi);}
+  document.querySelectorAll('#docTabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===D.tab));
+  renderDoc();
+});
+$('#docRaw').addEventListener('input',()=>docDirty());
+$('#docCancel').onclick=docCancel;
+$('#docSave').onclick=docSave;
+
+updateAdminBar();
 applyPrefs();applyRole();show('search');initStore();loadArchive();
 </script>
 </body>
