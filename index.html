@@ -2072,13 +2072,13 @@ async function loadArchive(){
 const GH_KEY='archivio.gh.v1';
 const ghcfg=Object.assign({repo:'siciruben/Archivio-Brani',branch:'main',path:'archivio.json',token:''},lsGet(GH_KEY)||{});
 function b64utf8(str){const b=new TextEncoder().encode(str);let t='';for(let i=0;i<b.length;i+=0x8000)t+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(t);}
-const ghReq=(url,opt)=>fetch('https://api.github.com'+url,{...opt,headers:{Authorization:'Bearer '+ghcfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...((opt&&opt.headers)||{})}});
+const ghReq=(url,opt)=>fetch('https://api.github.com'+url,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+ghcfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...((opt&&opt.headers)||{})}});
 function ghStatus(t,err){const e=$('#ghStatus');e.textContent=t||'';e.style.color=err?'var(--danger)':'';}
 async function publishArchive(){
   if(!ghcfg.token||!ghcfg.repo){$('#ghRepo').value=ghcfg.repo;$('#ghToken').value=ghcfg.token;ghStatus('');$('#ghModal').classList.add('open');return;}
   const btn=$('#pubBtn');btn.disabled=true;btn.textContent='Pubblico…';
   try{
-    const base='/repos/'+ghcfg.repo+'/contents/'+ghcfg.path,ref='?ref='+encodeURIComponent(ghcfg.branch);
+    const base='/repos/'+ghcfg.repo+'/contents/'+ghcfg.path,ref='?ref='+encodeURIComponent(ghcfg.branch)+'&_='+Date.now();
     let done=false,lastMsg='';
     for(let tries=0;tries<3&&!done;tries++){
       const mr=await ghReq(base+ref);
