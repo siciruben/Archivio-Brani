@@ -224,7 +224,7 @@ body.dark .sheet{box-shadow:none}
 .ap-title{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ap-sub{font-size:12.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .ap-sub.err{color:var(--danger)}
-.ap-link{font-size:13px;color:var(--accent);text-decoration:none;padding:8px 4px;flex:none}
+.ap-link{font-size:13px;color:var(--accent);text-decoration:none;padding:8px 4px;flex:none;display:none}
 .ap-ctl{display:flex;align-items:center;gap:12px;margin:12px 0 0 57px}
 .ap-seek{flex:1;min-width:0;accent-color:var(--accent);height:26px;margin:0}
 .ap-time{font:500 12px var(--mono);color:var(--ink2);white-space:nowrap}
@@ -410,6 +410,10 @@ body.coltext .sheet .blk:not(.k-verse) .l,body.coltext .sheet .blk:not(.k-verse)
 .aud-list .ap{border-top:.5px solid var(--sep)}
 .ap{padding:11px 16px}
 .ap-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ics{display:flex;align-items:center;gap:7px;flex:none;color:var(--ink3)}
+.ics svg{display:block;width:17px;height:17px}
+.ics .ic-ch{color:var(--chord)}
+.ics .ic-au{color:var(--ok)}
 /* ===== v7: spaziatura regolabile + barra editor ===== */
 .sheet .ln{line-height:var(--sp-lh,1.4);margin-bottom:calc(var(--sp-ln,.35)*1em)}
 .sheet .ln.plain{margin-bottom:calc(var(--sp-ln,.35)*1em + .07em)}
@@ -457,6 +461,11 @@ body.coltext .sheet .blk:not(.k-verse) .l,body.coltext .sheet .blk:not(.k-verse)
 </nav>
 <div class="menu-bg hidden" id="menuBg"></div>
 <div class="menu hidden" id="menuPanel" role="dialog" aria-label="Impostazioni">
+  <div class="mn-h">Visualizzazione</div>
+  <div class="mn-row"><span>Cartella Palermo</span><button class="sw" id="shPa" role="switch" aria-pressed="true" aria-label="Mostra la cartella Palermo"></button></div>
+  <div class="mn-row"><span>Cartella Italia</span><button class="sw" id="shIt" role="switch" aria-pressed="true" aria-label="Mostra la cartella Italia"></button></div>
+  <div class="mn-row"><span>Audio Palermo</span><button class="sw" id="auPa" role="switch" aria-pressed="true" aria-label="Mostra gli audio di Palermo"></button></div>
+  <div class="mn-row"><span>Audio Italia</span><button class="sw" id="auIt" role="switch" aria-pressed="true" aria-label="Mostra gli audio di Italia"></button></div>
   <div class="mn-h">Testo</div>
   <div class="mn-row"><span>Dimensione</span><div class="seg"><button id="fDown" aria-label="Testo più piccolo">A−</button><button id="fUp" aria-label="Testo più grande">A+</button></div></div>
   <div class="mn-row"><span>Testo colorato</span><button class="sw" id="colBtn" role="switch" aria-pressed="false" aria-label="Testo colorato"></button></div>
@@ -1142,6 +1151,7 @@ const SP_DEF={lh:1.4,ln:.35,c:.08,blk:1.7,gap:.55};
 const SP_PRESETS={tight:{lh:1.25,ln:.1,c:.03,blk:1.0,gap:.3},norm:SP_DEF,wide:{lh:1.65,ln:.65,c:.16,blk:2.5,gap:.95}};
 const prefs=Object.assign({mode:'chords',notation:'en',deg:'num',size:19,dark:false,speed:3},lsGet(PREF_KEY)||{});
 prefs.sp=Object.assign({},SP_DEF,prefs.sp||{});
+prefs.show=Object.assign({shPa:true,shIt:true,auPa:true,auIt:true},prefs.show||{});
 const tps=lsGet(TP_KEY)||{};
 const savePrefs=()=>lsSet(PREF_KEY,prefs);
 const cacheLocal=()=>lsSet(LS_KEY,[...songs.values()]);
@@ -1215,6 +1225,7 @@ function applyPrefs(){
   document.querySelectorAll('#notSeg button').forEach(b=>b.classList.toggle('on',b.dataset.n===prefs.notation));
   document.querySelectorAll('#degSeg button').forEach(b=>b.classList.toggle('on',b.dataset.d===prefs.deg));
   $('#scrollSpeed').value=prefs.speed;
+  ['shPa','shIt','auPa','auIt'].forEach(k=>{const b=document.getElementById(k);if(b)b.setAttribute('aria-pressed',String(!!prefs.show[k]));});
 }
 const SP_FIELDS=[['lh','spLh'],['ln','spLn'],['c','spC'],['blk','spBlk'],['gap','spGap']];
 function applySpacing(){
@@ -1254,12 +1265,37 @@ const lyrCache=new WeakMap();
 function lyricsOf(s){let v=lyrCache.get(s);if(v===undefined){v=norm(s.chordpro.replace(/\{[^}]*\}/g,' ').replace(/\[[^\]]*\]/g,''));lyrCache.set(s,v);}return v;}
 function metaLine(s){const m=parseCho(s.chordpro).meta;return [s.artist,m.tempo?m.tempo+' BPM':'',m.time].filter(Boolean).join(' · ');}
 
+/* ---- visualizzazione: cartelle e audio per area (Palermo / Italia) ---- */
+const areaKind=s=>{const a=(s&&s.area)||'';return !a?'':/palermo/i.test(a)?'Pa':'It';};   // '' = brano senza area: sempre visibile
+const folderOn=s=>{const k=areaKind(s);return !k||prefs.show['sh'+k]!==false;};
+const audioOn=s=>{const k=areaKind(s);return !k||prefs.show['au'+k]!==false;};
+const visibleSongs=()=>sorted().filter(folderOn);
+const hasAudio=s=>!!(s.audio&&s.audio.length)&&audioOn(s);
+const chordCache=new WeakMap();
+function hasChords(s){
+  let v=chordCache.get(s);
+  if(v===undefined){
+    v=[s.chordpro,...(s.versions||[]).map(x=>x&&x.cho)].some(t=>t&&(t.match(/\[([^\]\n]*)\]/g)||[]).some(b=>isChord(b.slice(1,-1).trim())));
+    chordCache.set(s,v);
+  }
+  return v;
+}
+const IC_CHORD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
+const IC_AUDIO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function songIcons(s){
+  const c=hasChords(s),a=hasAudio(s);if(!c&&!a)return null;
+  const w=el('div','ics');
+  if(c){const i=el('span','ic-ch');i.innerHTML=IC_CHORD;i.title='Con accordi';i.setAttribute('role','img');i.setAttribute('aria-label','Con accordi');w.appendChild(i);}
+  if(a){const i=el('span','ic-au');i.innerHTML=IC_AUDIO;i.title='Con audio';i.setAttribute('role','img');i.setAttribute('aria-label','Con audio');w.appendChild(i);}
+  return w;
+}
 function songRow(s,opts={}){
   const r=el(opts.div?'div':'button','row');
   
   const m=el('div','main');const tt=el('div','ttl',s.title);
   if(ADMIN&&isEditor){const bg=badgeOf(s);if(bg)tt.appendChild(el('span','badge '+bg[1],bg[0]));}
   m.appendChild(tt);m.appendChild(el('div','meta',metaLine(s)||' '));r.appendChild(m);
+  {const ic=songIcons(s);if(ic)r.appendChild(ic);}
   if(opts.actions){
     const a=el('div','acts');
     const e=el('button','mini','Modifica');e.onclick=ev=>{ev.stopPropagation();current=s;from='upload';openEditor();};
@@ -1284,7 +1320,8 @@ function sorted(){return [...songs.values()].sort((a,b)=>a.title.localeCompare(b
 
 function renderSearch(){
   const q=norm($('#q').value.trim());
-  const all=sorted().filter(x=>stOf(x)!=='img'&&stOf(x)!=='off');
+  const vis=visibleSongs();
+  const all=vis.filter(x=>stOf(x)!=='img'&&stOf(x)!=='off');
   // filtri tonalità
   const keys=[...new Set(all.map(s=>s.key).filter(Boolean))].sort((a,b)=>(parseKey(a)?.pc??0)-(parseKey(b)?.pc??0));
   const fw=$('#filters');fw.textContent='';
@@ -1301,7 +1338,8 @@ function renderSearch(){
   }
   const out=$('#results');out.textContent='';
   const total=res.length+byText.length;
-  $('#count').textContent=songs.size?(q||keyFilter?`${total} risultat${total===1?'o':'i'}`:`${songs.size} bran${songs.size===1?'o':'i'}`):'';
+  $('#count').textContent=vis.length?(q||keyFilter?`${total} risultat${total===1?'o':'i'}`:`${vis.length} bran${vis.length===1?'o':'i'}`):'';
+  if(!vis.length&&songs.size){const e=el('div','empty');e.appendChild(el('b','','Nessuna cartella visibile'));e.appendChild(document.createTextNode('Attiva Palermo o Italia dal menu ⋯ → Visualizzazione.'));out.appendChild(e);return;}
   if(!songs.size){const e=el('div','empty');e.appendChild(el('b','','Archivio vuoto'));e.appendChild(document.createTextNode(isEditor?'Vai su Carica per aggiungere i primi brani.':'Non ci sono ancora brani.'));out.appendChild(e);return;}
   if(!total){const e=el('div','empty');e.appendChild(el('b','','Nessun risultato'));e.appendChild(document.createTextNode('Prova con un altro titolo o con alcune parole del testo.'));out.appendChild(e);return;}
   if(q){
@@ -1317,7 +1355,7 @@ function renderSearch(){
 let manageFilter='';
 function renderManage(){
   const q=norm($('#q2').value.trim());
-  const all=sorted();
+  const all=visibleSongs();
   const cnt=v=>all.filter(x=>stOf(x)===v).length;
   const nb=all.length-cnt('off')-cnt('img');
   const cn=all.filter(x=>x.review==='new').length,cc=all.filter(x=>x.driveChanged).length,cm=all.filter(x=>x.driveMissing).length;
@@ -1329,7 +1367,7 @@ function renderManage(){
   const arr=all.filter(x=>(!q||norm(x.title+' '+(x.artist||'')).includes(q))&&(manageFilter?(manageFilter==='new'?x.review==='new':manageFilter==='changed'?!!x.driveChanged:manageFilter==='missing'?!!x.driveMissing:stOf(x)===manageFilter):(stOf(x)!=='off'&&stOf(x)!=='img')));
   $('#upCount').textContent=songs.size?`${cnt('ok')} perfetti su ${nb} · ne mancano ${cnt('todo')}`:'';
   const m=$('#manage');m.textContent='';
-  if(!arr.length){m.appendChild(el('div','empty',songs.size?'Nessun brano in questa lista.':'Nessun brano ancora.'));return;}
+  if(!arr.length){m.appendChild(el('div','empty',songs.size?'Nessun brano in questa lista (controlla Visualizzazione nel menu ⋯).':'Nessun brano ancora.'));return;}
   arr.forEach(x=>m.appendChild(songRow(x,{actions:true,div:true})));
 }
 function refreshLists(){ if(view==='search')renderSearch(); else if(view==='upload')renderManage(); }
@@ -1347,7 +1385,7 @@ function drawVerBar(){
 }
 const PUBLIC_AUDIO_RE=/palermo/i;   // aree i cui audio sono condivisi con link: ascoltabili da tutti
 let audioAuth=false;
-const audioOpen=()=>audioAuth||!!gToken||PUBLIC_AUDIO_RE.test((current&&current.area)||'');
+const audioOpen=()=>audioAuth||!!gToken||areaKind(current)==='Pa';
 async function authAudio(){
   try{
     if(!gcfg.client){toast('Accesso Google non configurato');return;}
@@ -1372,7 +1410,9 @@ async function driveBlob(f,onProg){
   for(;;){const x=await rd.read();if(x.done)break;chunks.push(x.value);got+=x.value.length;if(onProg)onProg(total?got/total:0);}
   return new Blob(chunks,{type:AUD_MIME[extOf(f.name)]||f.mime||'audio/mpeg'});
 }
-/* lettore nativo: usa il flusso di Drive (chiave API per i file pubblici, altrimenti il file scaricato con l'accesso) */
+/* lettore nativo: estrae il flusso audio di Drive e lo suona con un <audio> dell'app (niente iframe di Drive).
+   Ordine: chiave API → link di download diretto (file condivisi con link, es. Palermo) → file scaricato con l'accesso Google (file riservati, es. Italia). */
+const blobCache=new Map();
 function makePlayer(f){
   const ext=extOf(f.name),title=f.name.replace(/\.[a-z0-9]{2,4}$/i,'');
   const w=el('div','ap'),row=el('div','ap-row');
@@ -1386,41 +1426,54 @@ function makePlayer(f){
   const seek=document.createElement('input');seek.type='range';seek.min=0;seek.max=1000;seek.value=0;seek.className='ap-seek';seek.setAttribute('aria-label','Posizione');
   const tm=el('div','ap-time','0:00 / 0:00');const spd=el('button','ap-spd','1×');
   ctl.append(seek,tm,spd);
-  const fb=el('div','aframe hidden');
-  w.append(row,ctl,fb);
+  w.append(row,ctl);
   let audio=null,busy=false,drag=false;
   const setPlaying=p=>{btn.innerHTML=p?IC_PAUSE:IC_PLAY;btn.setAttribute('aria-label',p?'Pausa':'Riproduci');w.classList.toggle('on',p);};
   const note=(t,err)=>{sub.textContent=t;sub.classList.toggle('err',!!err);};
-  const embed=why=>{ // ultima risorsa: il lettore incorporato di Drive
-    ctl.classList.add('hidden');fb.textContent='';
-    const i=document.createElement('iframe');i.src='https://drive.google.com/file/d/'+f.id+'/preview';i.allow='autoplay';fb.appendChild(i);fb.classList.remove('hidden');
-    note(why||baseSub);
-  };
   const wire=a=>{
     a.addEventListener('timeupdate',()=>{if(!drag&&a.duration)seek.value=Math.round(a.currentTime/a.duration*1000);tm.textContent=fmtT(a.currentTime)+' / '+fmtT(a.duration);});
     a.addEventListener('loadedmetadata',()=>{tm.textContent='0:00 / '+fmtT(a.duration);});
-    a.addEventListener('play',()=>{if(playingAudio&&playingAudio!==a)playingAudio.pause();playingAudio=a;setPlaying(true);});
+    a.addEventListener('play',()=>{
+      if(playingAudio&&playingAudio!==a)playingAudio.pause();playingAudio=a;setPlaying(true);
+      if('mediaSession' in navigator){try{
+        navigator.mediaSession.metadata=new MediaMetadata({title,artist:(current&&current.title)||'',album:'Archivio brani'});
+        navigator.mediaSession.setActionHandler('play',()=>a.play());navigator.mediaSession.setActionHandler('pause',()=>a.pause());
+        navigator.mediaSession.setActionHandler('seekbackward',()=>{a.currentTime=Math.max(0,a.currentTime-10);});
+        navigator.mediaSession.setActionHandler('seekforward',()=>{a.currentTime=Math.min(a.duration||1e9,a.currentTime+10);});
+      }catch(e){}}
+    });
     a.addEventListener('pause',()=>setPlaying(false));
     a.addEventListener('ended',()=>{setPlaying(false);a.currentTime=0;seek.value=0;});
   };
-  const direct=a=>new Promise((res,rej)=>{
-    const t=setTimeout(()=>rej(new Error('timeout')),9000);
+  const tryUrl=(a,url)=>new Promise((res,rej)=>{
+    const t=setTimeout(()=>{a.removeAttribute('src');rej(new Error('timeout'));},8000);
     a.onloadedmetadata=()=>{clearTimeout(t);res();};a.onerror=()=>{clearTimeout(t);rej(new Error('err'));};
-    a.src='https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media&supportsAllDrives=true&key='+encodeURIComponent(gcfg.apiKey);
-    a.load();
+    a.src=url;a.load();
   });
+  const streamUrls=()=>{
+    const u=[];
+    if(gcfg.apiKey)u.push('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media&supportsAllDrives=true&key='+encodeURIComponent(gcfg.apiKey));
+    if(areaKind(current)!=='It'){ // file condivisi con link: flusso diretto, senza accesso Google
+      u.push('https://drive.usercontent.google.com/download?id='+f.id+'&export=download&confirm=t');
+      u.push('https://drive.google.com/uc?export=download&id='+f.id);
+    }
+    return u;
+  };
   async function load(){
     busy=true;note('Caricamento…');
     const a=new Audio();a.preload='auto';wire(a);
     try{
       let ok=false;
-      if(gcfg.apiKey){try{await direct(a);ok=true;}catch(e){a.removeAttribute('src');}}
+      for(const u of streamUrls()){try{await tryUrl(a,u);ok=true;break;}catch(e){}}
       if(!ok&&(gToken||audioAuth)){
-        if(+f.size>90e6)throw new Error('big');
-        const blob=await driveBlob(f,p=>note('Caricamento '+Math.round(p*100)+'%'));
-        const u=URL.createObjectURL(blob);
+        let u=blobCache.get(f.id);
+        if(!u){
+          if(+f.size>150e6)throw new Error('big');
+          const blob=await driveBlob(f,p=>note('Caricamento '+Math.round(p*100)+'%'));
+          u=URL.createObjectURL(blob);
+        }
         await new Promise((res,rej)=>{a.onloadedmetadata=res;a.onerror=()=>rej(new Error('fmt'));a.src=u;a.load();});
-        ok=true;
+        blobCache.set(f.id,u);ok=true;
       }
       if(!ok)throw new Error('none');
       audio=a;a.onerror=null;note(baseSub);ctl.classList.remove('hidden');
@@ -1431,7 +1484,8 @@ function makePlayer(f){
       return true;
     }catch(e){
       busy=false;audio=null;
-      embed(e&&e.message==='big'?'File molto grande: ascolto dal lettore di Drive':(e&&e.message==='fmt'?'Formato non supportato da questo browser: lettore di Drive':'Ascolto dal lettore di Drive'));
+      note(e&&e.message==='big'?'File troppo grande per l\'ascolto nell\'app: aprilo su Drive':(e&&e.message==='fmt'?'Formato non supportato da questo browser':'Audio non raggiungibile: riprova o aprilo su Drive'),true);
+      lk.style.display='inline';
       return false;
     }
   }
@@ -1444,7 +1498,7 @@ function makePlayer(f){
 function drawAudio(){
   stopAudio();
   const box=$('#audioBox');box.textContent='';
-  const a=(current&&current.audio)||[];box.classList.toggle('hidden',!a.length);if(!a.length)return;
+  const a=(current&&current.audio&&audioOn(current))?current.audio:[];box.classList.toggle('hidden',!a.length);if(!a.length)return;
   box.appendChild(el('div','glabel','Audio'));
   const card=el('div','listcard aud');
   if(!audioOpen()){
@@ -3078,6 +3132,15 @@ SP_FIELDS.forEach(([k,id])=>{
 });
 document.querySelectorAll('#spPreset button').forEach(b=>b.onclick=()=>{prefs.sp=Object.assign({},SP_PRESETS[b.dataset.p]);savePrefs();applySpacing();});
 $('#colBtn').onclick=()=>{prefs.colorText=!prefs.colorText;savePrefs();applyPrefs();};
+['shPa','shIt','auPa','auIt'].forEach(k=>{
+  document.getElementById(k).onclick=()=>{
+    prefs.show[k]=!prefs.show[k];savePrefs();applyPrefs();
+    if(view==='song'&&current){
+      if(!folderOn(current)){toast('Questa cartella è nascosta');goBack();}else drawAudio();
+    }
+    refreshLists();
+  };
+});
 updateAdminBar();
 applyPrefs();applyRole();show('search');initStore();loadArchive();
 (function(){
