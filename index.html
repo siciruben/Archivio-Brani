@@ -384,6 +384,14 @@ body.sdrag .dslot.hot{border-color:var(--accent);background:color-mix(in srgb,va
 .sd-clip{font-size:12.5px;color:var(--ink2);margin-top:12px;display:flex;gap:6px;align-items:center;justify-content:space-between}
 @media (max-width:700px){.sd-sgrid{grid-template-columns:1fr}.sd-sec{font-size:11px;padding:0 2px}.sd-clip{flex-direction:column}}
 
+/* ===== v8: coro rosso, titoli grandi, testo colorato ===== */
+:root{--chorus-red:#e5383b}
+body.dark{--chorus-red:#ff6b6b}
+.blk.k-chorus,.dblk.k-chorus,.ordtag.k-chorus,.otag.k-chorus,.sd-sec.k-chorus{--tint:var(--chorus-red)}
+.blk.k-chorus .sec{color:var(--chorus-red)}
+.sheet .blk .sec{font-size:.92em;font-weight:700;letter-spacing:.05em;margin-bottom:.55em;color:var(--tint,var(--ink3))}
+.dblk .dlabel{font-size:16px}
+body.coltext .sheet .blk:not(.k-verse) .l,body.coltext .sheet .blk:not(.k-verse) .ln.plain{color:var(--tint)}
 /* ===== v7: spaziatura regolabile + barra editor ===== */
 .sheet .ln{line-height:var(--sp-lh,1.4);margin-bottom:calc(var(--sp-ln,.35)*1em)}
 .sheet .ln.plain{margin-bottom:calc(var(--sp-ln,.35)*1em + .07em)}
@@ -499,6 +507,7 @@ body.sdrag .dslot.hot{border-color:var(--accent);background:color-mix(in srgb,va
     <div class="seg"><button id="fDown" aria-label="Testo più piccolo">A−</button><button id="fUp" aria-label="Testo più grande">A+</button></div>
     <span class="speed"><button class="btn" id="scrollBtn" aria-pressed="false">Scorri</button><input type="range" id="scrollSpeed" min="1" max="10" value="3" aria-label="Velocità"></span>
     <button class="btn" id="gradiBtn">Gradi (1 4 5)</button>
+    <button class="btn" id="colBtn" aria-pressed="false">Testo colorato</button>
     <button class="btn" id="spBtn" aria-expanded="false">Spaziatura</button>
     <div class="sppanel hidden" id="spPanel">
       <div class="sp-h"><b>Spaziatura</b>
@@ -1061,7 +1070,7 @@ function renderSheet(model,ctx,target){
   for(const b of model.body){
     if(b.type==='blank'){host.appendChild(el('div','gap'));continue;}
     if(b.type==='section'){const blk=el('div','blk '+secKind(b.text));blk.appendChild(el('div','sec',secLabel(b.text)));target.appendChild(blk);host=blk;continue;}
-    if(b.type==='plain'){host.appendChild(el('div','ln plain',b.text));continue;}
+    if(b.type==='plain'&&lyricsOnly){host.appendChild(el('div','ln plain',b.text));continue;}
     if(b.type==='crow'){
       if(lyricsOnly)continue;
       const d=el('div','crow');
@@ -1072,12 +1081,13 @@ function renderSheet(model,ctx,target){
       host.appendChild(d);continue;
     }
     // chord + lyric line
-    const hasChord=!lyricsOnly&&b.segs.some(s=>s.c!=null);
+    const segs=b.type==='plain'?[{c:null,t:b.text}]:b.segs;
+    const hasChord=!lyricsOnly;
     const line=el('div','ln'+(hasChord?'':' plain'));
-    if(!hasChord){line.textContent=b.segs.map(s=>s.t).join('').replace(/\s{2,}/g,' ');host.appendChild(line);continue;}
+    if(!hasChord){line.textContent=segs.map(s=>s.t).join('').replace(/\s{2,}/g,' ');host.appendChild(line);continue;}
     // build units
     const units=[];
-    for(const s of b.segs){
+    for(const s of segs){
       const parts=s.t.match(/\S*\s*/g).filter(Boolean);
       if(!parts.length)parts.push('');
       parts.forEach((p,i)=>units.push({c:i===0?s.c:null,t:p}));
@@ -1180,6 +1190,8 @@ function applyRole(){
 function applyPrefs(){
   document.body.classList.toggle('dark',!!prefs.dark);
   document.body.classList.toggle('nochords',prefs.mode==='lyrics');
+  document.body.classList.toggle('coltext',!!prefs.colorText);
+  {const cb=document.getElementById('colBtn');if(cb){cb.classList.toggle('primary',!!prefs.colorText);cb.setAttribute('aria-pressed',!!prefs.colorText);}}
   document.documentElement.style.setProperty('--lyr',prefs.size+'px');
   applySpacing();
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===prefs.mode));
@@ -3032,6 +3044,7 @@ SP_FIELDS.forEach(([k,id])=>{
   i.addEventListener('change',savePrefs);
 });
 document.querySelectorAll('#spPreset button').forEach(b=>b.onclick=()=>{prefs.sp=Object.assign({},SP_PRESETS[b.dataset.p]);savePrefs();applySpacing();});
+$('#colBtn').onclick=()=>{prefs.colorText=!prefs.colorText;savePrefs();applyPrefs();};
 $('#spBtn').onclick=()=>{const p=$('#spPanel'),open=p.classList.toggle('hidden')===false;$('#spBtn').setAttribute('aria-expanded',open);$('#spBtn').classList.toggle('primary',open);$('#moreRow').classList.toggle('sp-open',open);};
 updateAdminBar();
 applyPrefs();applyRole();show('search');initStore();loadArchive();
