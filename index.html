@@ -1442,7 +1442,15 @@ function makePlayer(f){
   const tm=el('div','ap-time','0:00 / 0:00');const spd=el('button','ap-spd','1×');
   ctl.append(seek,tm,spd);
   w.append(row,ctl);
-  let audio=null,busy=false,drag=false;
+  let audio=null,busy=false,drag=false,fb=false;
+  // ultima spiaggia: il lettore incorporato di Drive (funziona coi file condivisi con link e con chi ha già l'accesso a Drive nel browser)
+  const fallback=()=>{
+    if(fb)return;fb=true;
+    const fr=document.createElement('iframe');fr.src='https://drive.google.com/file/d/'+f.id+'/preview';
+    fr.allow='autoplay';fr.setAttribute('allowfullscreen','');fr.loading='lazy';fr.title=title;
+    fr.style.cssText='width:100%;height:160px;border:0;border-radius:10px;margin-top:8px;background:var(--fill)';
+    w.appendChild(fr);btn.style.display='none';note('Lettore di Drive · se non parte, accedi a Google dal browser');sub.classList.remove('err');
+  };
   const setPlaying=p=>{btn.innerHTML=p?IC_PAUSE:IC_PLAY;btn.setAttribute('aria-label',p?'Pausa':'Riproduci');w.classList.toggle('on',p);};
   const note=(t,err)=>{sub.textContent=t;sub.classList.toggle('err',!!err);};
   const wire=a=>{
@@ -1499,12 +1507,14 @@ function makePlayer(f){
       return true;
     }catch(e){
       busy=false;audio=null;
+      if(!(e&&e.message==='fmt')){fallback();return false;}
       note(e&&e.message==='big'?'File troppo grande per l\'ascolto nell\'app: aprilo su Drive':(e&&e.message==='fmt'?'Formato non supportato da questo browser':'Audio non raggiungibile: riprova o aprilo su Drive'),true);
       lk.style.display='inline';
       return false;
     }
   }
   btn.onclick=async()=>{
+    if(fb)return;
     if(!audio){if(busy)return;const ok=await load();if(!ok)return;busy=false;}
     if(audio.paused){try{await audio.play();}catch(e){note('Premi di nuovo play');}}else audio.pause();
   };
