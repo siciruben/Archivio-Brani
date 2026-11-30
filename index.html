@@ -344,12 +344,12 @@ main.doc{max-width:1060px}
 .blk.k-verse{--tint:var(--ink3)}
 .blk.k-chorus .ln{font-weight:600}
 .songhead{position:relative}
-.songhead #moreBtn{position:absolute;right:-6px;top:6px;color:var(--ink3)}
+
 #vSong>.tools{gap:10px;padding:9px 12px}
 #vSong>.tools>div[style*="flex:1"]{display:none}
 #vSong>.tools .seg{background:var(--fill)}
 #vSong>.tools .seg button{padding:7px 16px;font-size:15px;min-height:34px}
-#vSong>.tools #modeSeg [data-m="degrees"]{display:none}
+#modeSeg #chordBtn{min-width:88px}
 #vSong>.tools .tp{background:none;height:auto}
 #vSong>.tools .tp button{width:36px;height:40px;font-size:26px;color:var(--accent)}
 #vSong>.tools .tp .lab{color:var(--ink);font-size:17px;min-width:30px}
@@ -392,6 +392,24 @@ body.dark{--chorus-red:#ff6b6b}
 .sheet .blk .sec{font-size:.92em;font-weight:700;letter-spacing:.05em;margin-bottom:.55em;color:var(--tint,var(--ink3))}
 .dblk .dlabel{font-size:16px}
 body.coltext .sheet .blk:not(.k-verse) .l,body.coltext .sheet .blk:not(.k-verse) .ln.plain{color:var(--tint)}
+/* ===== v9: menu impostazioni, audio compatto ===== */
+.menu-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.2)}
+.menu{position:fixed;z-index:61;top:calc(env(safe-area-inset-top,0px) + 54px);right:12px;width:min(380px,calc(100% - 24px));max-height:calc(100vh - 84px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain;background:var(--card,#fff);color:var(--ink);border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.28);padding:2px 16px 14px}
+.mn-h{font:700 12px var(--sf,inherit);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin:16px 0 4px}
+.mn-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border-bottom:.5px solid var(--sep);font-size:15px}
+.mn-row input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.mn-h .seg button{padding:4px 9px;font-size:12px;min-height:28px;text-transform:none;letter-spacing:0}
+.mn-act{display:flex;gap:8px;padding-top:8px}
+.sw{width:51px;height:31px;border-radius:99px;border:0;background:var(--fill);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-pressed="true"]{background:var(--accent)}
+.sw[aria-pressed="true"]::after{transform:translateX(20px)}
+.sp-r{border-bottom:.5px solid var(--sep);padding:6px 0}
+.aud-h{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;padding:14px 16px;font:600 15.5px var(--sf,inherit);color:var(--ink);text-align:left}
+.aud-ch{color:var(--ink3);transition:transform .2s}.aud-h.open .aud-ch{transform:rotate(180deg)}
+.aud-list .ap{border-top:.5px solid var(--sep)}
+.ap{padding:11px 16px}
+.ap-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 /* ===== v7: spaziatura regolabile + barra editor ===== */
 .sheet .ln{line-height:var(--sp-lh,1.4);margin-bottom:calc(var(--sp-ln,.35)*1em)}
 .sheet .ln.plain{margin-bottom:calc(var(--sp-ln,.35)*1em + .07em)}
@@ -432,8 +450,31 @@ body.coltext .sheet .blk:not(.k-verse) .l,body.coltext .sheet .blk:not(.k-verse)
     <button class="icon-btn" id="darkBtn" aria-label="Tema scuro" title="Tema scuro">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
     </button>
+    <button class="icon-btn" id="moreBtn" aria-label="Impostazioni" title="Impostazioni" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+    </button>
   </div>
 </nav>
+<div class="menu-bg hidden" id="menuBg"></div>
+<div class="menu hidden" id="menuPanel" role="dialog" aria-label="Impostazioni">
+  <div class="mn-h">Testo</div>
+  <div class="mn-row"><span>Dimensione</span><div class="seg"><button id="fDown" aria-label="Testo più piccolo">A−</button><button id="fUp" aria-label="Testo più grande">A+</button></div></div>
+  <div class="mn-row"><span>Testo colorato</span><button class="sw" id="colBtn" role="switch" aria-pressed="false" aria-label="Testo colorato"></button></div>
+  <div class="mn-h">Accordi</div>
+  <div class="mn-row"><span>Nomi</span><div class="seg" id="notSeg"><button data-n="en" class="on">C D E</button><button data-n="it">Do Re Mi</button></div></div>
+  <div class="mn-row"><span>Gradi</span><div class="seg" id="degSeg"><button data-d="num" class="on">1 4 5</button><button data-d="roman">I IV V</button></div></div>
+  <div class="mn-h">Scorrimento</div>
+  <div class="mn-row"><span class="speed"><button class="btn" id="scrollBtn" aria-pressed="false">Scorri</button></span><input type="range" id="scrollSpeed" min="1" max="10" value="3" aria-label="Velocità"></div>
+  <div class="mn-h" style="display:flex;justify-content:space-between;align-items:center"><span>Spaziatura</span>
+    <div class="seg" id="spPreset"><button data-p="tight">Compatto</button><button data-p="norm">Normale</button><button data-p="wide">Ampio</button></div></div>
+  <label class="sp-r"><span>Interlinea</span><input type="range" id="spLh" min="1.1" max="2" step=".05"><output></output></label>
+  <label class="sp-r"><span>Tra le righe</span><input type="range" id="spLn" min="0" max="1.2" step=".05"><output></output></label>
+  <label class="sp-r"><span>Accordi–testo</span><input type="range" id="spC" min="0" max=".6" step=".02"><output></output></label>
+  <label class="sp-r"><span>Tra le sezioni</span><input type="range" id="spBlk" min=".3" max="3.5" step=".1"><output></output></label>
+  <label class="sp-r"><span>Riga vuota</span><input type="range" id="spGap" min="0" max="2" step=".05"><output></output></label>
+  <div id="mnSong" class="hidden"><div class="mn-h">Brano</div>
+    <div class="mn-act"><button class="btn edonly" id="editBtn">Modifica</button><button class="btn danger edonly" id="delBtn">Elimina</button></div></div>
+</div>
 
 <!-- CERCA -->
 <main id="vSearch" class="wrap">
@@ -486,8 +527,7 @@ body.coltext .sheet .blk:not(.k-verse) .l,body.coltext .sheet .blk:not(.k-verse)
 <main id="vSong" class="wrap hidden">
   <div class="tools">
     <div class="seg" id="modeSeg">
-      <button data-m="chords" class="on">Accordi</button>
-      <button data-m="degrees">Gradi</button>
+      <button data-m="chords" id="chordBtn" class="on" title="Tocca per passare da accordi a gradi">Accordi</button>
       <button data-m="lyrics">Testo</button>
     </div>
     <div class="tp" title="Trasponi">
@@ -497,31 +537,6 @@ body.coltext .sheet .blk:not(.k-verse) .l,body.coltext .sheet .blk:not(.k-verse)
     </div>
     <button class="playbtn" id="playBtn" aria-label="Scorrimento automatico"></button>
     <div style="flex:1"></div>
-    <button class="icon-btn" id="moreBtn" aria-label="Altre opzioni" aria-expanded="false">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
-    </button>
-  </div>
-  <div class="more hidden" id="moreRow">
-    <div class="seg" id="notSeg"><button data-n="en" class="on">C D E</button><button data-n="it">Do Re Mi</button></div>
-    <div class="seg" id="degSeg"><button data-d="num" class="on">1 4 5</button><button data-d="roman">I IV V</button></div>
-    <div class="seg"><button id="fDown" aria-label="Testo più piccolo">A−</button><button id="fUp" aria-label="Testo più grande">A+</button></div>
-    <span class="speed"><button class="btn" id="scrollBtn" aria-pressed="false">Scorri</button><input type="range" id="scrollSpeed" min="1" max="10" value="3" aria-label="Velocità"></span>
-    <button class="btn" id="gradiBtn">Gradi (1 4 5)</button>
-    <button class="btn" id="colBtn" aria-pressed="false">Testo colorato</button>
-    <button class="btn" id="spBtn" aria-expanded="false">Spaziatura</button>
-    <div class="sppanel hidden" id="spPanel">
-      <div class="sp-h"><b>Spaziatura</b>
-        <div class="seg" id="spPreset"><button data-p="tight">Compatto</button><button data-p="norm">Normale</button><button data-p="wide">Ampio</button></div>
-      </div>
-      <label class="sp-r"><span>Interlinea</span><input type="range" id="spLh" min="1.1" max="2" step=".05"><output></output></label>
-      <label class="sp-r"><span>Tra le righe</span><input type="range" id="spLn" min="0" max="1.2" step=".05"><output></output></label>
-      <label class="sp-r"><span>Accordi–testo</span><input type="range" id="spC" min="0" max=".6" step=".02"><output></output></label>
-      <label class="sp-r"><span>Tra le sezioni</span><input type="range" id="spBlk" min=".3" max="3.5" step=".1"><output></output></label>
-      <label class="sp-r"><span>Riga vuota</span><input type="range" id="spGap" min="0" max="2" step=".05"><output></output></label>
-    </div>
-    <button class="btn edonly" id="editBtn">Modifica</button>
-    <button class="btn" id="copyBtn">Copia ChordPro</button>
-    <button class="btn danger edonly" id="delBtn">Elimina</button>
   </div>
   <div class="songhead">
     <h1 id="sTitle"></h1>
@@ -1186,15 +1201,17 @@ function applyRole(){
   const ab=$('#adminBar');if(ab)ab.classList.toggle('hidden',!(isEditor&&ADMIN));
   document.querySelectorAll('.edonly').forEach(e=>e.classList.toggle('hidden',!isEditor));
   if(!isEditor&&view==='upload')show('search');
+  if(typeof syncMenu==='function')syncMenu();
 }
 function applyPrefs(){
   document.body.classList.toggle('dark',!!prefs.dark);
   document.body.classList.toggle('nochords',prefs.mode==='lyrics');
   document.body.classList.toggle('coltext',!!prefs.colorText);
-  {const cb=document.getElementById('colBtn');if(cb){cb.classList.toggle('primary',!!prefs.colorText);cb.setAttribute('aria-pressed',!!prefs.colorText);}}
+  {const cb=document.getElementById('colBtn');if(cb){cb.setAttribute('aria-pressed',!!prefs.colorText);}}
   document.documentElement.style.setProperty('--lyr',prefs.size+'px');
   applySpacing();
-  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===prefs.mode));
+  {const cb=$('#chordBtn');if(cb)cb.textContent=prefs.mode==='degrees'?'Gradi':'Accordi';
+   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m==='lyrics'?prefs.mode==='lyrics':prefs.mode!=='lyrics'));}
   document.querySelectorAll('#notSeg button').forEach(b=>b.classList.toggle('on',b.dataset.n===prefs.notation));
   document.querySelectorAll('#degSeg button').forEach(b=>b.classList.toggle('on',b.dataset.d===prefs.deg));
   $('#scrollSpeed').value=prefs.speed;
@@ -1213,7 +1230,7 @@ function applySpacing(){
   });
 }
 function show(v){
-  stopScroll();view=v;
+  stopScroll();view=v;if(typeof closeMenu==='function'){closeMenu();syncMenu();}
   if(v==='song'&&current)drawAudio();else{const ab=$('#audioBox');if(ab)ab.textContent='';stopAudio();}
   for(const id of ['vSearch','vUpload','vSong','vEdit','vDoc'])$('#'+id).classList.add('hidden');
   const map={search:'vSearch',upload:'vUpload',song:'vSong',edit:'vEdit',doc:'vDoc'};
@@ -1435,7 +1452,14 @@ function drawAudio(){
     r.appendChild(el('div','atitle',(a.length===1?'Audio riservato':a.length+' audio riservati')+' · accedi per ascoltare'));
     const b=el('button','btn primary','Accedi');b.onclick=authAudio;r.appendChild(b);
     card.appendChild(r);
-  } else a.forEach(f=>card.appendChild(makePlayer(f)));
+  } else if(a.length===1){card.appendChild(makePlayer(a[0]));}
+  else{
+    const hd=el('button','aud-h');hd.setAttribute('aria-expanded','false');
+    hd.append(el('span','',a.length+' tracce audio'),el('span','aud-ch','▾'));
+    const list=el('div','aud-list hidden');a.forEach(f=>list.appendChild(makePlayer(f)));
+    hd.onclick=()=>{const h=list.classList.toggle('hidden');hd.setAttribute('aria-expanded',String(!h));hd.classList.toggle('open',!h);};
+    card.append(hd,list);
+  }
   box.appendChild(card);
 }
 const KEYS_KEY='archivio.keys.v1';
@@ -1963,18 +1987,27 @@ $('#newBtn').onclick=()=>{
   current={id:uid(),title:'Nuovo brano',artist:'',key:'C',chordpro:'{title: Nuovo brano}\n{artist: }\n{key: C}\n\n{c: VERSE 1}\n[C]Scrivi qui il [G]testo con gli [Am]accordi\n',created:Date.now(),updated:Date.now(),_new:true};
   from='upload';openEditor();
 };
-$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs.mode=b.dataset.m;savePrefs();drawSong();});
+$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m==='lyrics')prefs.mode='lyrics';
+  else prefs.mode=prefs.mode==='chords'?'degrees':'chords';   /* stesso pulsante: accordi ⇄ gradi */
+  savePrefs();drawSong();});
 $('#notSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs.notation=b.dataset.n;savePrefs();drawSong();});
 $('#degSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs.deg=b.dataset.d;prefs.mode='degrees';savePrefs();drawSong();});
 $('#tUp').onclick=()=>setTranspose(1);$('#tDown').onclick=()=>setTranspose(-1);
 $('#fUp').onclick=()=>{prefs.size=Math.min(34,prefs.size+1);savePrefs();applyPrefs();};
 $('#fDown').onclick=()=>{prefs.size=Math.max(13,prefs.size-1);savePrefs();applyPrefs();};
-$('#moreBtn').onclick=()=>{const hid=$('#moreRow').classList.toggle('hidden');$('#moreBtn').setAttribute('aria-expanded',String(!hid));};
+function closeMenu(){$('#menuPanel').classList.add('hidden');$('#menuBg').classList.add('hidden');$('#moreBtn').setAttribute('aria-expanded','false');}
+function syncMenu(){
+  const mb=$('#moreBtn');if(mb)mb.classList.toggle('hidden',view==='doc'||view==='edit');
+  const ms=$('#mnSong');if(ms)ms.classList.toggle('hidden',!(view==='song'&&isEditor));
+}
+$('#moreBtn').onclick=()=>{const p=$('#menuPanel'),open=p.classList.contains('hidden');syncMenu();p.classList.toggle('hidden',!open);$('#menuBg').classList.toggle('hidden',!open);$('#moreBtn').setAttribute('aria-expanded',String(open));};
+$('#menuBg').onclick=closeMenu;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#menuPanel').classList.contains('hidden'))closeMenu();});
 $('#scrollBtn').onclick=()=>scrolling?stopScroll():startScroll();
 $('#scrollSpeed').oninput=e=>{prefs.speed=+e.target.value;savePrefs();};
-$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(curCho());toast('ChordPro copiato');}catch(e){toast('Copia non consentita qui');}};
 $('#delBtn').onclick=async()=>{if(!current)return;if(await confirmBox('Eliminare il brano?',`"${current.title}" verrà tolto dall'archivio per tutti.`)){await removeSong(current.id);toast('Brano eliminato');current=null;show(from);}};
-$('#editBtn').onclick=openEditor;
+$('#editBtn').onclick=()=>{closeMenu();openEditor();};
 $('#edCancel').onclick=goBack;
 $('#edSave').onclick=async()=>{
   const cho=$('#edText').value;
@@ -3045,18 +3078,15 @@ SP_FIELDS.forEach(([k,id])=>{
 });
 document.querySelectorAll('#spPreset button').forEach(b=>b.onclick=()=>{prefs.sp=Object.assign({},SP_PRESETS[b.dataset.p]);savePrefs();applySpacing();});
 $('#colBtn').onclick=()=>{prefs.colorText=!prefs.colorText;savePrefs();applyPrefs();};
-$('#spBtn').onclick=()=>{const p=$('#spPanel'),open=p.classList.toggle('hidden')===false;$('#spBtn').setAttribute('aria-expanded',open);$('#spBtn').classList.toggle('primary',open);$('#moreRow').classList.toggle('sp-open',open);};
 updateAdminBar();
 applyPrefs();applyRole();show('search');initStore();loadArchive();
 (function(){
-  const play=document.getElementById('playBtn'),sb=document.getElementById('scrollBtn'),gb=document.getElementById('gradiBtn'),mb=document.getElementById('moreBtn'),sh=document.querySelector('.songhead');
-  if(sh&&mb)sh.appendChild(mb);
+  const play=document.getElementById('playBtn'),sb=document.getElementById('scrollBtn');
   const I1='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
   const I2='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
   const upd=()=>{if(play)play.innerHTML=(typeof scrolling!=='undefined'&&scrolling)?I2:I1;};
   upd();
   if(play&&sb){play.onclick=()=>{sb.click();setTimeout(upd,0);};new MutationObserver(upd).observe(sb,{attributes:true});}
-  if(gb)gb.onclick=()=>{const d=document.querySelector('#modeSeg [data-m="degrees"]');if(d)d.click();};
 })();
 
 </script>
