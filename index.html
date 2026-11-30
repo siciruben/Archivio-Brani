@@ -168,6 +168,8 @@ body.nochords .c,body.nochords .crow{display:none}
 .dc.drag{position:relative;z-index:30;background:var(--accent);color:var(--accent-ink);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:grabbing}
 .dunit{cursor:default}
 .dhint{font-size:12.5px;color:var(--ink3);margin:2px 0 10px}
+.row .act-chk{width:20px;height:20px;margin:0 12px 0 0;flex:none;accent-color:var(--accent);cursor:pointer}
+.row.is-off .main{opacity:.5}
 .badge.b-area{background:var(--fill);color:var(--ink2)}
 .badge.b-pa{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .badge.b-ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
@@ -468,7 +470,7 @@ body.coltext .sheet .blk:not(.k-verse) .l,body.coltext .sheet .blk:not(.k-verse)
   <div class="mn-row"><span>Cartella Italia</span><button class="sw" id="shIt" role="switch" aria-pressed="true" aria-label="Mostra la cartella Italia"></button></div>
   <div class="mn-row"><span>Audio Palermo</span><button class="sw" id="auPa" role="switch" aria-pressed="true" aria-label="Mostra gli audio di Palermo"></button></div>
   <div class="mn-row"><span>Audio Italia</span><button class="sw" id="auIt" role="switch" aria-pressed="true" aria-label="Mostra gli audio di Italia"></button></div>
-  <div class="mn-row"><span>Audio riservati</span><button class="sw" id="auRes" role="switch" aria-pressed="true" aria-label="Mostra gli audio riservati"></button></div>
+  <div class="mn-row"><span>Audio riservati</span><button class="sw" id="auRes" role="switch" aria-pressed="false" aria-label="Mostra gli audio riservati"></button></div>
   <div class="mn-h">Testo</div>
   <div class="mn-row"><span>Dimensione</span><div class="seg"><button id="fDown" aria-label="Testo più piccolo">A−</button><button id="fUp" aria-label="Testo più grande">A+</button></div></div>
   <div class="mn-row"><span>Testo colorato</span><button class="sw" id="colBtn" role="switch" aria-pressed="false" aria-label="Testo colorato"></button></div>
@@ -1154,7 +1156,7 @@ const SP_DEF={lh:1.4,ln:.35,c:.08,blk:1.7,gap:.55};
 const SP_PRESETS={tight:{lh:1.25,ln:.1,c:.03,blk:1.0,gap:.3},norm:SP_DEF,wide:{lh:1.65,ln:.65,c:.16,blk:2.5,gap:.95}};
 const prefs=Object.assign({mode:'chords',notation:'en',deg:'num',size:19,dark:false,speed:3},lsGet(PREF_KEY)||{});
 prefs.sp=Object.assign({},SP_DEF,prefs.sp||{});
-prefs.show=Object.assign({shPa:true,shIt:true,auPa:true,auIt:true,auRes:true},prefs.show||{});
+prefs.show=Object.assign({shPa:true,shIt:true,auPa:true,auIt:true,auRes:false},prefs.show||{});
 const tps=lsGet(TP_KEY)||{};
 const savePrefs=()=>lsSet(PREF_KEY,prefs);
 const cacheLocal=()=>lsSet(LS_KEY,[...songs.values()]);
@@ -1273,8 +1275,8 @@ function metaLine(s){const m=parseCho(s.chordpro).meta;return [s.artist,m.tempo?
 const areaKind=s=>{const a=(s&&s.area)||'';return !a?'':/palermo/i.test(a)?'Pa':'It';};   // '' = brano senza area: sempre visibile
 const folderOn=s=>{const k=areaKind(s);return !k||prefs.show['sh'+k]!==false;};
 const audioReserved=s=>areaKind(s)!=='Pa';   // audio non condivisi con link: servono l'accesso Google
-const audioOn=s=>{const k=areaKind(s);if(k&&prefs.show['au'+k]===false)return false;return !audioReserved(s)||prefs.show.auRes!==false;};
-const visibleSongs=()=>sorted().filter(folderOn);
+const audioOn=s=>{const k=areaKind(s);if(k&&prefs.show['au'+k]===false)return false;return !audioReserved(s)||prefs.show.auRes===true;};
+const visibleSongs=()=>sorted().filter(s=>!s.disabled&&folderOn(s));
 const hasAudio=s=>!!(s.audio&&s.audio.length)&&audioOn(s);
 const chordCache=new WeakMap();
 function hasChords(s){
@@ -1300,11 +1302,16 @@ function songRow(s,opts={}){
   const m=el('div','main');const tt=el('div','ttl',s.title);
   if(opts.actions&&ADMIN&&isEditor){
     const ak=areaKind(s);if(ak)tt.appendChild(el('span','badge b-area b-'+ak.toLowerCase(),ak==='Pa'?'Palermo':'Italia'));
+    if(s.disabled)tt.appendChild(el('span','badge b-mis','Disattivato'));
     const bg=badgeOf(s);if(bg)tt.appendChild(el('span','badge '+bg[1],bg[0]));
   }
   m.appendChild(tt);m.appendChild(el('div','meta',metaLine(s)||' '));r.appendChild(m);
   {const ic=songIcons(s);if(ic)r.appendChild(ic);}
   if(opts.actions){
+    const ck=el('input','act-chk');ck.type='checkbox';ck.checked=!s.disabled;ck.title='Spunta = brano attivo e visibile a tutti';ck.setAttribute('aria-label','Brano attivo');
+    ck.onclick=ev=>ev.stopPropagation();
+    ck.onchange=async()=>{await patchSong(s,{disabled:ck.checked?undefined:true});toast(ck.checked?'Brano attivato':'Brano disattivato: gli altri non lo vedono');};
+    r.insertBefore(ck,r.firstChild);if(s.disabled)r.classList.add('is-off');
     const a=el('div','acts');
     const e=el('button','mini','Modifica');e.onclick=ev=>{ev.stopPropagation();current=s;from='upload';openEditor();};
     const d=el('button','mini danger','Elimina');d.onclick=async ev=>{ev.stopPropagation();if(await confirmBox('Eliminare il brano?',`"${s.title}" verrà tolto dall'archivio per tutti.`)){await removeSong(s.id);toast('Brano eliminato');}};
@@ -1368,11 +1375,11 @@ function renderManage(){
   const nb=all.length-cnt('off')-cnt('img');
   const cn=all.filter(x=>x.review==='new').length,cc=all.filter(x=>x.driveChanged).length,cm=all.filter(x=>x.driveMissing).length;
   const fw=$('#manageFilters');fw.textContent='';
-  [['',`Tutti (${nb})`],['todo',`Da sistemare (${cnt('todo')})`],['ok',`Perfetti (${cnt('ok')})`],['img',`Solo immagini (${cnt('img')})`],['off',`Da parte (${cnt('off')})`],['new',`Da controllare (${cn})`],['changed',`Cambiati su Drive (${cc})`],['missing',`Non più su Drive (${cm})`]].forEach(([v,l])=>{
+  [['',`Tutti (${nb})`],['todo',`Da sistemare (${cnt('todo')})`],['ok',`Perfetti (${cnt('ok')})`],['img',`Solo immagini (${cnt('img')})`],['off',`Da parte (${cnt('off')})`],['dis',`Disattivati (${all.filter(x=>x.disabled).length})`],['new',`Da controllare (${cn})`],['changed',`Cambiati su Drive (${cc})`],['missing',`Non più su Drive (${cm})`]].forEach(([v,l])=>{
     if(v==='changed'&&!cc&&manageFilter!==v)return;if(v==='missing'&&!cm&&manageFilter!==v)return;
     const b=el('button','fchip'+(manageFilter===v?' on':''),l);b.onclick=()=>{manageFilter=v;renderManage();};fw.appendChild(b);
   });
-  const arr=all.filter(x=>(!q||norm(x.title+' '+(x.artist||'')).includes(q))&&(manageFilter?(manageFilter==='new'?x.review==='new':manageFilter==='changed'?!!x.driveChanged:manageFilter==='missing'?!!x.driveMissing:stOf(x)===manageFilter):(stOf(x)!=='off'&&stOf(x)!=='img')));
+  const arr=all.filter(x=>(!q||norm(x.title+' '+(x.artist||'')).includes(q))&&(manageFilter?(manageFilter==='dis'?!!x.disabled:manageFilter==='new'?x.review==='new':manageFilter==='changed'?!!x.driveChanged:manageFilter==='missing'?!!x.driveMissing:stOf(x)===manageFilter):(stOf(x)!=='off'&&stOf(x)!=='img')));
   $('#upCount').textContent=songs.size?`${cnt('ok')} perfetti su ${nb} · ne mancano ${cnt('todo')}`:'';
   const m=$('#manage');m.textContent='';
   if(!arr.length){m.appendChild(el('div','empty',songs.size?'Nessun brano in questa lista.':'Nessun brano ancora.'));return;}
@@ -2383,7 +2390,7 @@ async function loadArchive(){
   try{
     const j=await fetchArchive();
     if(!j)return;
-    songs.clear();j.songs.forEach(x=>{if(x&&x.id&&x.review!=='new'&&stOf(x)!=='img'&&stOf(x)!=='off')songs.set(x.id,x);});
+    songs.clear();j.songs.forEach(x=>{if(x&&x.id&&x.review!=='new'&&!x.disabled&&stOf(x)!=='img'&&stOf(x)!=='off')songs.set(x.id,x);});
     if(j.client&&!gcfg.client)gcfg.client=j.client;
     if(j.apiKey&&!gcfg.apiKey)gcfg.apiKey=j.apiKey;
     isEditor=false;applyRole();refreshLists();
