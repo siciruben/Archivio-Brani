@@ -168,6 +168,8 @@ body.nochords .c,body.nochords .crow{display:none}
 .dc.drag{position:relative;z-index:30;background:var(--accent);color:var(--accent-ink);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:grabbing}
 .dunit{cursor:default}
 .dhint{font-size:12.5px;color:var(--ink3);margin:2px 0 10px}
+.badge.b-area{background:var(--fill);color:var(--ink2)}
+.badge.b-pa{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .badge.b-ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .drow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 .45em}
 .drow .ch{border:0;border-radius:.55em;background:color-mix(in srgb,var(--chord) 12%,transparent);color:var(--chord);font:700 14px var(--mono);padding:.3em .7em}
@@ -466,6 +468,7 @@ body.coltext .sheet .blk:not(.k-verse) .l,body.coltext .sheet .blk:not(.k-verse)
   <div class="mn-row"><span>Cartella Italia</span><button class="sw" id="shIt" role="switch" aria-pressed="true" aria-label="Mostra la cartella Italia"></button></div>
   <div class="mn-row"><span>Audio Palermo</span><button class="sw" id="auPa" role="switch" aria-pressed="true" aria-label="Mostra gli audio di Palermo"></button></div>
   <div class="mn-row"><span>Audio Italia</span><button class="sw" id="auIt" role="switch" aria-pressed="true" aria-label="Mostra gli audio di Italia"></button></div>
+  <div class="mn-row"><span>Audio riservati</span><button class="sw" id="auRes" role="switch" aria-pressed="true" aria-label="Mostra gli audio riservati"></button></div>
   <div class="mn-h">Testo</div>
   <div class="mn-row"><span>Dimensione</span><div class="seg"><button id="fDown" aria-label="Testo più piccolo">A−</button><button id="fUp" aria-label="Testo più grande">A+</button></div></div>
   <div class="mn-row"><span>Testo colorato</span><button class="sw" id="colBtn" role="switch" aria-pressed="false" aria-label="Testo colorato"></button></div>
@@ -1151,7 +1154,7 @@ const SP_DEF={lh:1.4,ln:.35,c:.08,blk:1.7,gap:.55};
 const SP_PRESETS={tight:{lh:1.25,ln:.1,c:.03,blk:1.0,gap:.3},norm:SP_DEF,wide:{lh:1.65,ln:.65,c:.16,blk:2.5,gap:.95}};
 const prefs=Object.assign({mode:'chords',notation:'en',deg:'num',size:19,dark:false,speed:3},lsGet(PREF_KEY)||{});
 prefs.sp=Object.assign({},SP_DEF,prefs.sp||{});
-prefs.show=Object.assign({shPa:true,shIt:true,auPa:true,auIt:true},prefs.show||{});
+prefs.show=Object.assign({shPa:true,shIt:true,auPa:true,auIt:true,auRes:true},prefs.show||{});
 const tps=lsGet(TP_KEY)||{};
 const savePrefs=()=>lsSet(PREF_KEY,prefs);
 const cacheLocal=()=>lsSet(LS_KEY,[...songs.values()]);
@@ -1208,6 +1211,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');cl
 function uid(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function applyRole(){
   $('#tabUpload').classList.toggle('hidden',!isEditor);
+  {const tb=$('#tabs');if(tb)tb.classList.toggle('hidden',!(ADMIN&&isEditor));}   // modalità normale: niente pulsanti Cerca / Carica
   const ab=$('#adminBar');if(ab)ab.classList.toggle('hidden',!(isEditor&&ADMIN));
   document.querySelectorAll('.edonly').forEach(e=>e.classList.toggle('hidden',!isEditor));
   if(!isEditor&&view==='upload')show('search');
@@ -1225,7 +1229,7 @@ function applyPrefs(){
   document.querySelectorAll('#notSeg button').forEach(b=>b.classList.toggle('on',b.dataset.n===prefs.notation));
   document.querySelectorAll('#degSeg button').forEach(b=>b.classList.toggle('on',b.dataset.d===prefs.deg));
   $('#scrollSpeed').value=prefs.speed;
-  ['shPa','shIt','auPa','auIt'].forEach(k=>{const b=document.getElementById(k);if(b)b.setAttribute('aria-pressed',String(!!prefs.show[k]));});
+  ['shPa','shIt','auPa','auIt','auRes'].forEach(k=>{const b=document.getElementById(k);if(b)b.setAttribute('aria-pressed',String(!!prefs.show[k]));});
 }
 const SP_FIELDS=[['lh','spLh'],['ln','spLn'],['c','spC'],['blk','spBlk'],['gap','spGap']];
 function applySpacing(){
@@ -1268,7 +1272,8 @@ function metaLine(s){const m=parseCho(s.chordpro).meta;return [s.artist,m.tempo?
 /* ---- visualizzazione: cartelle e audio per area (Palermo / Italia) ---- */
 const areaKind=s=>{const a=(s&&s.area)||'';return !a?'':/palermo/i.test(a)?'Pa':'It';};   // '' = brano senza area: sempre visibile
 const folderOn=s=>{const k=areaKind(s);return !k||prefs.show['sh'+k]!==false;};
-const audioOn=s=>{const k=areaKind(s);return !k||prefs.show['au'+k]!==false;};
+const audioReserved=s=>areaKind(s)!=='Pa';   // audio non condivisi con link: servono l'accesso Google
+const audioOn=s=>{const k=areaKind(s);if(k&&prefs.show['au'+k]===false)return false;return !audioReserved(s)||prefs.show.auRes!==false;};
 const visibleSongs=()=>sorted().filter(folderOn);
 const hasAudio=s=>!!(s.audio&&s.audio.length)&&audioOn(s);
 const chordCache=new WeakMap();
@@ -1293,7 +1298,10 @@ function songRow(s,opts={}){
   const r=el(opts.div?'div':'button','row');
   
   const m=el('div','main');const tt=el('div','ttl',s.title);
-  if(ADMIN&&isEditor){const bg=badgeOf(s);if(bg)tt.appendChild(el('span','badge '+bg[1],bg[0]));}
+  if(opts.actions&&ADMIN&&isEditor){
+    const ak=areaKind(s);if(ak)tt.appendChild(el('span','badge b-area b-'+ak.toLowerCase(),ak==='Pa'?'Palermo':'Italia'));
+    const bg=badgeOf(s);if(bg)tt.appendChild(el('span','badge '+bg[1],bg[0]));
+  }
   m.appendChild(tt);m.appendChild(el('div','meta',metaLine(s)||' '));r.appendChild(m);
   {const ic=songIcons(s);if(ic)r.appendChild(ic);}
   if(opts.actions){
@@ -1355,7 +1363,7 @@ function renderSearch(){
 let manageFilter='';
 function renderManage(){
   const q=norm($('#q2').value.trim());
-  const all=visibleSongs();
+  const all=sorted();   // l'editor vede sempre tutti i brani, a prescindere dai filtri di visualizzazione
   const cnt=v=>all.filter(x=>stOf(x)===v).length;
   const nb=all.length-cnt('off')-cnt('img');
   const cn=all.filter(x=>x.review==='new').length,cc=all.filter(x=>x.driveChanged).length,cm=all.filter(x=>x.driveMissing).length;
@@ -1367,7 +1375,7 @@ function renderManage(){
   const arr=all.filter(x=>(!q||norm(x.title+' '+(x.artist||'')).includes(q))&&(manageFilter?(manageFilter==='new'?x.review==='new':manageFilter==='changed'?!!x.driveChanged:manageFilter==='missing'?!!x.driveMissing:stOf(x)===manageFilter):(stOf(x)!=='off'&&stOf(x)!=='img')));
   $('#upCount').textContent=songs.size?`${cnt('ok')} perfetti su ${nb} · ne mancano ${cnt('todo')}`:'';
   const m=$('#manage');m.textContent='';
-  if(!arr.length){m.appendChild(el('div','empty',songs.size?'Nessun brano in questa lista (controlla Visualizzazione nel menu ⋯).':'Nessun brano ancora.'));return;}
+  if(!arr.length){m.appendChild(el('div','empty',songs.size?'Nessun brano in questa lista.':'Nessun brano ancora.'));return;}
   arr.forEach(x=>m.appendChild(songRow(x,{actions:true,div:true})));
 }
 function refreshLists(){ if(view==='search')renderSearch(); else if(view==='upload')renderManage(); }
@@ -1546,7 +1554,7 @@ function drawKeyPick(m,ukey){
   const need=!parseKey(m.key)&&/\[[^\]]+\]/.test(curCho());
   box.classList.toggle('hidden',!need);if(!need)return;
   const id=current.id+'#'+curVer;
-  box.appendChild(el('div','kp-note',ukey?'Tonalità scelta da te (solo su questo dispositivo).':'In questo brano la tonalità non è indicata: scegli quella giusta per vedere accordi e gradi.'));
+  if(ukey)box.appendChild(el('div','kp-note','Tonalità scelta da te (solo su questo dispositivo).'));
   const row=el('div','kp-row');
   const cur=parseKey(ukey),minor=!!(cur&&cur.minor);
   const NAMES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
@@ -1579,7 +1587,6 @@ function drawSong(){
   if(m.time)chip('Tempo',m.time);
   if(m.capo)chip('Capo',m.capo);
   $('#keyLab').textContent=key?keyLabel(key,transpose,prefs.notation):(transpose?(transpose>0?'+':'')+transpose:'–');
-  if(prefs.mode==='degrees'&&!key&&!drawSong._warned)toast('Tonalità non indicata: scegline una qui sotto per vedere i gradi');
   renderSheet(model,{mode:prefs.mode,t:transpose,key,notation:prefs.notation,deg:prefs.deg},$('#sheet'));
   applyPrefs();
 }
@@ -3132,7 +3139,7 @@ SP_FIELDS.forEach(([k,id])=>{
 });
 document.querySelectorAll('#spPreset button').forEach(b=>b.onclick=()=>{prefs.sp=Object.assign({},SP_PRESETS[b.dataset.p]);savePrefs();applySpacing();});
 $('#colBtn').onclick=()=>{prefs.colorText=!prefs.colorText;savePrefs();applyPrefs();};
-['shPa','shIt','auPa','auIt'].forEach(k=>{
+['shPa','shIt','auPa','auIt','auRes'].forEach(k=>{
   document.getElementById(k).onclick=()=>{
     prefs.show[k]=!prefs.show[k];savePrefs();applyPrefs();
     if(view==='song'&&current){
